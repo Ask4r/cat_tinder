@@ -41,6 +41,7 @@ class _DiscoveryCardState extends State<DiscoveryCard>
   final _dislikeFocus = FocusNode();
   bool _ready = false;
   bool _decided = false;
+  bool _skipping = false;
   double _drag = 0;
   double _dragY = 0;
   double _dragStartY = 0;
@@ -115,6 +116,12 @@ class _DiscoveryCardState extends State<DiscoveryCard>
     widget.onDecision(liked, focused);
   }
 
+  void _skip() {
+    if (_skipping || !widget.encounter.photoFailed) return;
+    setState(() => _skipping = true);
+    widget.onSkip();
+  }
+
   void _resetDrag() {
     _tiltTicker.stop();
     setState(() {
@@ -140,83 +147,89 @@ class _DiscoveryCardState extends State<DiscoveryCard>
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
     return Semantics(
       identifier: 'cat_card',
-      child: GestureDetector(
-        onHorizontalDragStart: enabled
-            ? (details) => setState(() {
-                _tiltTicker.stop();
-                _tilt = 0;
-                _rotation.reset();
-                _dragging = true;
-                _drag = 0;
-                _dragY = 0;
-                _dragStartY = details.globalPosition.dy;
-              })
-            : null,
-        onHorizontalDragUpdate: enabled
-            ? (details) => setState(() {
-                _drag += details.delta.dx;
-                _trackTilt();
-                _dragY = details.globalPosition.dy - _dragStartY;
-              })
-            : null,
-        onHorizontalDragCancel: _resetDrag,
-        onHorizontalDragEnd: enabled
-            ? (_) {
-                if (_drag.abs() >= 70) {
-                  _decide(_drag > 0);
-                } else {
-                  _resetDrag();
+      child: AnimatedOpacity(
+        opacity: _skipping ? 0 : 1,
+        duration: reducedMotion
+            ? Duration.zero
+            : const Duration(milliseconds: 260),
+        child: GestureDetector(
+          onHorizontalDragStart: enabled
+              ? (details) => setState(() {
+                  _tiltTicker.stop();
+                  _tilt = 0;
+                  _rotation.reset();
+                  _dragging = true;
+                  _drag = 0;
+                  _dragY = 0;
+                  _dragStartY = details.globalPosition.dy;
+                })
+              : null,
+          onHorizontalDragUpdate: enabled
+              ? (details) => setState(() {
+                  _drag += details.delta.dx;
+                  _trackTilt();
+                  _dragY = details.globalPosition.dy - _dragStartY;
+                })
+              : null,
+          onHorizontalDragCancel: _resetDrag,
+          onHorizontalDragEnd: enabled
+              ? (_) {
+                  if (_drag.abs() >= 70) {
+                    _decide(_drag > 0);
+                  } else {
+                    _resetDrag();
+                  }
                 }
-              }
-            : null,
-        child: AnimatedContainer(
-          duration: _dragging || reducedMotion
-              ? Duration.zero
-              : Duration(milliseconds: _decided ? 340 : 180),
-          curve: _decided ? Curves.easeIn : Curves.easeOutCubic,
-          transformAlignment: Alignment.center,
-          transform: Matrix4.identity()
-            ..translateByDouble(_drag, _dragY, 0, 1)
-            ..rotateZ(reducedMotion ? 0 : _tilt),
-          child: RepaintBoundary(
-            child: Container(
-              clipBehavior: Clip.antiAlias,
-              padding: const EdgeInsets.all(1),
-              decoration: BoxDecoration(
-                color: context.ui.colors.bgPrimary,
-                borderRadius: BorderRadius.circular(context.ui.radii.xl),
-              ),
-              foregroundDecoration: BoxDecoration(
-                border: Border.all(color: context.ui.colors.borderSecondary),
-                borderRadius: BorderRadius.circular(context.ui.radii.xl),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  GestureDetector(
-                    onTap: enabled ? widget.onDetails : null,
-                    child: MouseRegion(
-                      cursor: enabled
-                          ? SystemMouseCursors.click
-                          : MouseCursor.defer,
-                      child: DiscoveryPhotograph(
-                        encounter: encounter,
-                        onReady: _photographReady,
-                        onDecodeFailure: widget.onDecodeFailure,
-                        onRetry: widget.onRetry,
-                        onSkip: widget.onSkip,
+              : null,
+          child: AnimatedContainer(
+            duration: _dragging || reducedMotion
+                ? Duration.zero
+                : Duration(milliseconds: _decided ? 340 : 180),
+            curve: _decided ? Curves.easeIn : Curves.easeOutCubic,
+            transformAlignment: Alignment.center,
+            transform: Matrix4.identity()
+              ..translateByDouble(_drag, _dragY, 0, 1)
+              ..rotateZ(reducedMotion ? 0 : _tilt),
+            child: RepaintBoundary(
+              child: Container(
+                clipBehavior: Clip.antiAlias,
+                padding: const EdgeInsets.all(1),
+                decoration: BoxDecoration(
+                  color: context.ui.colors.bgPrimary,
+                  borderRadius: BorderRadius.circular(context.ui.radii.xl),
+                ),
+                foregroundDecoration: BoxDecoration(
+                  border: Border.all(color: context.ui.colors.borderSecondary),
+                  borderRadius: BorderRadius.circular(context.ui.radii.xl),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    GestureDetector(
+                      onTap: enabled ? widget.onDetails : null,
+                      child: MouseRegion(
+                        cursor: enabled
+                            ? SystemMouseCursors.click
+                            : MouseCursor.defer,
+                        child: DiscoveryPhotograph(
+                          encounter: encounter,
+                          onReady: _photographReady,
+                          onDecodeFailure: widget.onDecodeFailure,
+                          onRetry: widget.onRetry,
+                          onSkip: _skip,
+                        ),
                       ),
                     ),
-                  ),
-                  DiscoveryCardFooter(
-                    breedName: encounter.image.breeds.first.name,
-                    enabled: enabled,
-                    likeFocus: _likeFocus,
-                    dislikeFocus: _dislikeFocus,
-                    onDecision: _decide,
-                    onDetails: widget.onDetails,
-                  ),
-                ],
+                    DiscoveryCardFooter(
+                      breedName: encounter.image.breeds.first.name,
+                      enabled: enabled,
+                      likeFocus: _likeFocus,
+                      dislikeFocus: _dislikeFocus,
+                      onDecision: _decide,
+                      onDetails: widget.onDetails,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

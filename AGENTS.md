@@ -79,6 +79,8 @@ Review structure/architecture manually under G1–G8. **Do not add automated arc
 - Ensure test names and reports match assertions actually executed. Do not branch expected behavior by copying production logic or imply coverage of configurations/platforms that were not exercised. Narrow the claim when appropriate rather than automatically adding scenarios.
 - Judge tests by useful coverage and maintenance cost, not count. Review additions and existing affected tests against the [spec criteria](openspec/changes/define-product-baseline/structure-gates.md#test-review-criteria). UI coverage uses deliberately selected Widgetbook/Alchemist examples; an omitted standalone story or suite is not automatically pending work.
 
+App-owned interactive catalog coverage also includes DiscoveryStage (the swipeable card and recovery composition), BreedCard and BreedInformation. Keep their offline fixtures and simulated callbacks catalog-owned; use these parent compositions rather than adding standalone stories/tests for their implementation children. Catalog navigation mirrors the source ownership tree under `ui/widgets` and `app/pages`.
+
 ### Widgetbook coverage criteria
 
 Keep catalog sources under `widgetbook/ui/widgets/{base,application,assets}/<component>` or their app-owned path, matching golden ownership paths. Use `sheet.dart`/`playground.dart` and shared `widgetbook/internal` helpers; do not duplicate sources for light/dark themes.

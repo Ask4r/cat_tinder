@@ -32,10 +32,12 @@ class DiscoveryState {
   DiscoveryState({
     List<Encounter> queue = const [],
     this.refilling = false,
+    this.photographRecovery = 0,
     this.error,
   }) : queue = List.unmodifiable(queue);
   final List<Encounter> queue;
   final bool refilling;
+  final int photographRecovery;
   final String? error;
   Encounter? get current => queue.isEmpty ? null : queue.first;
 }
@@ -49,6 +51,8 @@ class Discovery extends Notifier<DiscoveryState> {
   late Mutation<void, Vote> _votes;
   final _preparing = <int>{};
   var _sequence = 0;
+  var _photographRecovery = 0;
+  int? _retryingPhotograph;
   var _alive = true;
 
   @override
@@ -68,11 +72,20 @@ class Discovery extends Notifier<DiscoveryState> {
 
   Future<void> refill() async {
     if (!_alive || state.refilling) return;
-    state = DiscoveryState(queue: state.queue, refilling: true);
+    if (state.queue.isEmpty && state.error != null) _recoverPhotographs();
+    state = DiscoveryState(
+      queue: state.queue,
+      refilling: true,
+      photographRecovery: _photographRecovery,
+    );
     // Refill is an explicit new random batch, never a cached-result replay.
     await _images.refill.refetch();
     if (!_alive) return;
-    state = DiscoveryState(queue: state.queue, error: state.error);
+    state = DiscoveryState(
+      queue: state.queue,
+      error: state.error,
+      photographRecovery: _photographRecovery,
+    );
     if (state.queue.length <= 3 && state.error == null) {
       scheduleMicrotask(refill);
     }
@@ -81,6 +94,7 @@ class Discovery extends Notifier<DiscoveryState> {
   void _append(List<CatImage> images) {
     if (!_alive) return;
     state = DiscoveryState(
+      photographRecovery: _photographRecovery,
       queue: [
         ...state.queue,
         ...images.map((image) => Encounter(_sequence++, image)),
@@ -93,6 +107,7 @@ class Discovery extends Notifier<DiscoveryState> {
   void _failed(Object error) {
     if (_alive) {
       state = DiscoveryState(
+        photographRecovery: _photographRecovery,
         queue: state.queue,
         refilling: true,
         error: contentError(error),
@@ -113,8 +128,18 @@ class Discovery extends Notifier<DiscoveryState> {
   }
 
   Future<void> _prepare(Encounter encounter, {bool retry = false}) async {
+    final recovery = _photographRecovery;
     final query = _images.photograph(encounter.image.url);
-    final result = await (retry ? query.refetch() : query.fetch());
+    final result = await (retry || query.state.isError
+        ? query.refetch()
+        : query.fetch());
+    if (_alive &&
+        !result.isSuccess &&
+        recovery != _photographRecovery &&
+        state.queue.any((entry) => entry.number == encounter.number)) {
+      // An attempt started before recovery must not restore its stale failure.
+      return _prepare(encounter, retry: true);
+    }
     _preparing.remove(encounter.number);
     if (!_alive) return;
     _replace(
@@ -131,6 +156,7 @@ class Discovery extends Notifier<DiscoveryState> {
     bool ready = false,
   }) {
     state = DiscoveryState(
+      photographRecovery: _photographRecovery,
       queue: state.queue
           .map(
             (entry) => entry.number == number
@@ -152,6 +178,7 @@ class Discovery extends Notifier<DiscoveryState> {
   void retryPhotograph(int number) {
     final current = state.current;
     if (current == null || current.number != number) return;
+    _retryingPhotograph = number;
     if (kIsWeb) {
       _replace(number);
       return;
@@ -164,12 +191,29 @@ class Discovery extends Notifier<DiscoveryState> {
   }
 
   void photographLoaded(int number) {
-    if (_alive &&
-        kIsWeb &&
-        state.current?.number == number &&
-        !state.current!.photoFailed) {
-      _replace(number, ready: true);
+    final current = state.current;
+    if (!_alive || current?.number != number || current!.photoFailed) return;
+    if (!current.photoReady) {
+      _replace(number, bytes: current.bytes, ready: true);
     }
+    if (_retryingPhotograph == number) {
+      _retryingPhotograph = null;
+      _recoverPhotographs();
+    }
+  }
+
+  void _recoverPhotographs() {
+    _photographRecovery++;
+    state = DiscoveryState(
+      photographRecovery: _photographRecovery,
+      queue: [
+        for (final entry in state.queue)
+          entry.photoFailed ? Encounter(entry.number, entry.image) : entry,
+      ],
+      refilling: state.refilling,
+      error: state.error,
+    );
+    _prepareFront();
   }
 
   void photographFailed(int number) {
@@ -197,7 +241,9 @@ class Discovery extends Notifier<DiscoveryState> {
   }
 
   void _advance() {
+    _retryingPhotograph = null;
     state = DiscoveryState(
+      photographRecovery: _photographRecovery,
       queue: state.queue.skip(1).toList(),
       refilling: state.refilling,
       error: state.error,

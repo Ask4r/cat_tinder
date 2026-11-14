@@ -103,6 +103,9 @@ void main() {
     transport.failRefill = false;
     await actions.refill();
     expect(state().queue.length, 6);
+    await settleUntil(
+      () => state().queue.take(3).every((e) => e.bytes != null),
+    );
     expect(transport.votes.length, 6);
     expect(state().error, isNull);
   });
@@ -119,6 +122,12 @@ void main() {
       actions.retryPhotograph(first.number);
       await settleUntil(() => state().current?.bytes != null);
       expect(state().current!.image.id, first.image.id);
+      actions.photographLoaded(first.number);
+      await settleUntil(
+        () => state().queue
+            .take(3)
+            .every((e) => e.bytes != null && !e.photoFailed),
+      );
       actions.photographFailed(first.number);
       actions.skip(first.number);
       expect(state().current!.number, isNot(first.number));

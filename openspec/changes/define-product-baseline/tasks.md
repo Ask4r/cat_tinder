@@ -37,6 +37,8 @@ The Breeds root and catalog-origin details extend the existing root-history mech
 
 Acceptance follows the catalog, contextual navigation, and session-continuity scenarios. All journeys remain available without swipes; global navigation is part of the completed features, not deferred to release polish.
 
+The app-owned Widgetbook playground scope now includes DiscoveryStage (swipeable card and recovery transitions), BreedCard and BreedInformation alongside ThemeSelector. The catalog tree mirrors `ui/widgets` and `app/pages`; existing grouped screenshots remain unchanged. These interactive compositions do not replace application-wide acceptance below.
+
 ## 4. Application-wide usability
 
 The previous per-issue Flutter UI suites have been removed. The selected Widgetbook/Alchemist scope is complete as recorded above. Page-flow automation is outside that scope; it is not an additional catalog-completion requirement. Full-flow usability and platform acceptance below remain pending and require their own evidence; component screenshots do not satisfy them.

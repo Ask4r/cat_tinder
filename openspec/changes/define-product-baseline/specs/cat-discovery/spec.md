@@ -78,3 +78,10 @@ The application SHALL NOT display, calculate, aggregate, retrieve for counting, 
 #### Scenario: Any vote outcome or destination
 - **WHEN** a user votes, revisits a breed or image, or opens any destination
 - **THEN** no image, breed, user, session, or global like counter is shown or maintained
+
+
+### Requirement: Resume photograph preparation after recovery
+When a retried current photograph successfully displays, the app SHALL clear prior photograph failures on queued encounters and resume preparation within the existing three-encounter prefetch window. It SHALL retain encounter order and successful photograph data. Failed browser prefetch attempts SHALL be eligible again; stale failures completing from before recovery SHALL not permanently block preparation. Explicit retry at queue exhaustion SHALL resume fetching and preparation of the next cards. This SHALL NOT retry votes, clear an independent refill outage after only a photograph succeeds, or create a background retry loop.
+
+### Requirement: Skip transition
+Skipping a failed photograph SHALL crossfade the outgoing card over 260ms while the next card uses its existing entrance transition. Reduced motion SHALL switch immediately. Skip SHALL remove only the current encounter without submitting a vote, and outgoing controls SHALL remain excluded from input, focus and semantics.

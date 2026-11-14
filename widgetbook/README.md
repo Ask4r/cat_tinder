@@ -14,10 +14,14 @@ widgetbook/
     base/{app_button,app_tooltip}/
     application/{empty_state,horizontal_tabs,loading_state,pagination}/
     assets/{app_icon,featured_icon,loading_indicator}/
-  app/pages/settings/theme_selector/
+  app/pages/
+    discover/discovery_stage/
+    breeds/breed_card/
+    breed_details/breed_information/
+    settings/theme_selector/
 ```
 
-Each component folder contains `playground.dart` and, where retained, `sheet.dart`. HorizontalTabs also owns `examples.dart`. Playground-only components follow the same ownership paths even without goldens. `main.dart` remains the entry point; navigation and story names are independent of these source paths. Screenshot files and coverage are unchanged.
+Each component folder contains `playground.dart` and, where retained, `sheet.dart`. HorizontalTabs also owns `examples.dart`. Playground-only components follow the same ownership paths even without goldens. `main.dart` remains the entry point. Collapsible navigation mirrors the ownership hierarchy: `ui/widgets/{base,application,assets}` and `app/pages/{discover,breeds,breed_details,settings}`. Folders and components start collapsed. Existing component/story names and screenshot files are retained; their navigation paths include the new parent folders.
 
 
 Run from the project root, without API configuration:
@@ -47,7 +51,7 @@ flutter test --dart-define-from-file=config.test.json test/visual
 
 Review the changed PNGs before accepting them. Failures produce comparison artifacts; do not blindly regenerate baselines to silence a failure. These initial images record the existing application appearance and were checked for harness rendering errors, not newly approved against Figma. Interactive stories allow manual inspection of all sizes; automated hover/focus/press captures cover medium defaults across all text-button hierarchies and primary icon-only buttons.
 
-Widgetbook and Alchemist are dev dependencies. The catalog has its own entry point and does not run application startup, Riverpod discovery, API operations or saved preferences. Widgetbook brings url_launcher transitively, so Flutter updates generated platform plugin registration; no production widget or behavior is changed.
+Widgetbook and Alchemist are dev dependencies. The catalog has its own entry point and does not run application startup, production discovery/API operations or saved preferences. App-owned playgrounds use scoped offline data and local callbacks. Widgetbook brings url_launcher transitively, so Flutter updates generated platform plugin registration; no production widget or behavior is changed.
 
 ## Single-button playground
 
@@ -135,3 +139,13 @@ Pagination has grouped light/dark sheets and a playground under application/Pagi
 Two settled screenshot tests use the shared sheet at `test/visual/goldens/macos/ui/widgets/application/pagination/{light,dark}/variants.png`, with SVG precaching and the common animation-settling helper. Sheets remain interactive in Widgetbook; each example owns only local page/page-size values. Screenshots start from deterministic initial values.
 
 The playground exposes page, pageCount, style, shape, mobile, pageSize, pageSizes and both callbacks. Each callback supports local updates, an enabled no-op and null/disabled. Page-size changes do not recalculate pageCount: it is an independent controlled input. A comma-separated editor represents the full pageSizes list, including an empty list. Invalid numeric inputs show guidance rather than being silently coerced. Theme, width and reduced motion are host controls. Focus preview uses the shared native focus scope and Tab/Shift+Tab/Escape behavior. No dashed constraint guide is added. Advanced variants use the production native select popup; this addition does not restore the excluded TabsSelect stories or claim a custom popup implementation.
+
+
+## App-owned interactive playgrounds
+
+- **app/pages/discover/DiscoveryStage** renders the production swipeable DiscoveryCard and stage transitions. Its initial-state knob covers ready, failed photograph, initial loading and exhausted-queue recovery. Like/dislike, drag, skip, same-photo retry and details callbacks use local sample data. Reset, fail-photo and supply-cards controls support repeated inspection. Width, breed name, light/dark and reduced-motion controls supplement the catalog-only native focus preview. The supplied-card delay is an explicit catalog simulation, not a network lifecycle implementation.
+- **app/pages/breeds/BreedCard** uses the production card, photograph wrapper, hover/touch feedback and details action. Knobs cover width, breed name, optional information, supplied/no photograph and theme. Activations update a visible local callback count. Browser imagery uses an embedded data URI; native photograph bytes are fulfilled locally through the catalog transport. No credentials or external photograph hosts are used.
+- **app/pages/breed_details/BreedInformation** exposes full versus missing optional information, metric/imperial formatting, width and theme on the production details composition, including native text selection and heading semantics.
+- **app/pages/settings/ThemeSelector** keeps its existing interactive playground under its actual owner.
+
+The shared offline image fixture is intentionally a solid-color sample, not a new production asset. These are interactive composition playgrounds, not new screenshot matrices or whole-page test suites. Discovery status/photo/footer children are reviewed through the stage, and the lower-level UI components retain their existing coverage. Helpers live in `widgetbook/internal`; application code does not import catalog fixtures.
