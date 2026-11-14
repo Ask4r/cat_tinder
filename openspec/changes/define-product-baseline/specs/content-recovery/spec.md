@@ -7,7 +7,7 @@ Make image and breed loading failures understandable and recoverable without los
 ## ADDED Requirements
 
 ### Requirement: Bounded content loading
-Content operations SHALL show loading while pending and end in usable content or an understandable error within a finite timeout. The initial product target is at most 15 seconds per visible attempt. No content attempt SHALL cause an infinite spinner or unbounded automatic retry loop.
+Content operations SHALL show loading while pending and end in usable content or an understandable error within a finite timeout. The initial product target is at most 15 seconds per visible attempt. No content attempt SHALL cause an infinite spinner or unbounded automatic retry loop. Photo-readiness timeout decisions SHALL wait for Flutter’s next completed frame so background-suspended rendering is not mistaken for failure. An image ready in that resumed frame SHALL remain usable; a still-unready image whose deadline expired SHALL enter recovery. Transport deadlines and genuine image failures SHALL remain unchanged. Cancelled or replaced photo attempts SHALL NOT produce a later timeout.
 
 #### Scenario: Slow response
 - **WHEN** a content response exceeds the timeout

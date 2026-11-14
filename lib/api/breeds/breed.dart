@@ -4,6 +4,8 @@ class Breed {
     required this.id,
     required this.name,
     this.description,
+    this.imageUrl,
+    this.referenceImageId,
     this.origin,
     this.lifeSpan,
     this.temperament,
@@ -43,6 +45,8 @@ class Breed {
   final String id;
   final String name;
   final String? description;
+  final String? imageUrl;
+  final String? referenceImageId;
   final String? origin;
   final String? lifeSpan;
   final String? temperament;
@@ -85,6 +89,10 @@ class Breed {
       id: _text(json['id']) ?? '',
       name: _text(json['name']) ?? '',
       description: _text(json['description']),
+      imageUrl: json['image'] is Map
+          ? _imageUrl((json['image'] as Map)['url'])
+          : null,
+      referenceImageId: _text(json['reference_image_id']),
       origin: _text(json['origin']),
       lifeSpan: _text(json['life_span']),
       temperament: _text(json['temperament']),
@@ -126,6 +134,8 @@ class Breed {
     'id': id,
     'name': name,
     'description': description,
+    'image': imageUrl == null ? null : {'url': imageUrl},
+    'reference_image_id': referenceImageId,
     'origin': origin,
     'life_span': lifeSpan,
     'temperament': temperament,
@@ -185,3 +195,9 @@ bool? _flag(Object? value) => switch (value) {
   false || 0 => false,
   _ => null,
 };
+
+String? _imageUrl(Object? value) {
+  final text = _text(value);
+  final uri = text == null ? null : Uri.tryParse(text);
+  return uri != null && uri.scheme == 'https' && uri.hasAuthority ? text : null;
+}

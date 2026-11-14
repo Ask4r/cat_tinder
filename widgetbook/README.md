@@ -1,6 +1,6 @@
 # Component catalog and screenshots
 
-The current Widgetbook scope is complete. Retained screenshot families are AppButton, EmptyState, FeaturedIcon, AppTooltip and HorizontalTabs, with the manual sheets and playgrounds described below. Intentional omissions are not pending catalog work. The incomplete select popup remains excluded; page-flow automation is outside this scope. Full-application usability, platform acceptance and unfinished product features remain in the [development plan](../openspec/changes/define-product-baseline/tasks.md).
+The current Widgetbook scope is complete. Retained screenshot families are AppButton, EmptyState, FeaturedIcon, AppTooltip, HorizontalTabs and Pagination, with the manual sheets and playgrounds described below. Intentional omissions are not pending catalog work. The incomplete select popup remains excluded; page-flow automation is outside this scope. Full-application usability, platform acceptance and unfinished product features remain in the [development plan](../openspec/changes/define-product-baseline/tasks.md).
 
 ## Source organization
 
@@ -12,7 +12,7 @@ widgetbook/
   internal/                       # shared catalog theme, focus, guides and options
   ui/widgets/
     base/{app_button,app_tooltip}/
-    application/{empty_state,horizontal_tabs,loading_state}/
+    application/{empty_state,horizontal_tabs,loading_state,pagination}/
     assets/{app_icon,featured_icon,loading_indicator}/
   app/pages/settings/theme_selector/
 ```
@@ -126,3 +126,12 @@ The assets/AppIcon entry is playground-only, exposing name, numeric size (defaul
 TabsSelect and HorizontalTabs' mobile select mode are excluded from Widgetbook and screenshots because their built-in options popup is incomplete relative to the intended design. No standalone select entry, mobile sheet examples or mobile breakpoint knob remains. Production select implementation is unchanged; complete its design before restoring catalog coverage. Widgetbook's own dropdown knob editors are unaffected.
 
 Navigation folders and expandable component groups start collapsed using Widgetbook's native `isInitiallyExpanded: false` setting. Users can expand them normally; story names and routes are unchanged.
+
+
+## Pagination
+
+Pagination has grouped light/dark sheets and a playground under application/Pagination. Each sheet contains 15 representative examples: all ten desktop compositions (with first/last-page and fully disabled examples), one circle/short-range example, one single-page example, and the three distinct mobile layouts (page, grouped, advanced). Equivalent mobile compositions and every page/shape cross-product are intentionally not repeated. Native action buttons remain covered by their existing interaction captures; these new screenshots protect pagination composition rather than duplicate AppButton tests.
+
+Two settled screenshot tests use the shared sheet at `test/visual/goldens/macos/ui/widgets/application/pagination/{light,dark}/variants.png`, with SVG precaching and the common animation-settling helper. Sheets remain interactive in Widgetbook; each example owns only local page/page-size values. Screenshots start from deterministic initial values.
+
+The playground exposes page, pageCount, style, shape, mobile, pageSize, pageSizes and both callbacks. Each callback supports local updates, an enabled no-op and null/disabled. Page-size changes do not recalculate pageCount: it is an independent controlled input. A comma-separated editor represents the full pageSizes list, including an empty list. Invalid numeric inputs show guidance rather than being silently coerced. Theme, width and reduced motion are host controls. Focus preview uses the shared native focus scope and Tab/Shift+Tab/Escape behavior. No dashed constraint guide is added. Advanced variants use the production native select popup; this addition does not restore the excluded TabsSelect stories or claim a custom popup implementation.

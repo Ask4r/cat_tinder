@@ -46,7 +46,11 @@ Voting SHALL be available only on a ready discovery card. Details entry SHALL be
 - **THEN** the user can navigate globally or return contextually but cannot vote there
 
 ### Requirement: Accessible complete journeys
-All journeys SHALL work without swipes. Controls SHALL have descriptive accessibility labels and adequate touch targets. Content SHALL remain readable and controls reachable on narrow and short screens and with enlarged text; vertical scrolling SHALL accommodate long content without voting or horizontal overflow.
+All journeys SHALL work without swipes. Controls SHALL have descriptive accessibility labels and adequate touch targets. Content SHALL remain readable and controls reachable on narrow and short screens and with enlarged text; vertical scrolling SHALL accommodate long content without voting or page-level horizontal overflow. Theme and tab selectors SHALL scroll horizontally when their labels do not fit, including with enlarged text. Selecting a tab SHALL reveal it within its horizontal strip without changing the owning page’s vertical scroll position. Root navigation SHALL use medium (`md`) tabs; controls slightly below 48px are accepted for the current design. Contextual breed details SHALL remain without root navigation tabs.
+
+Keyboard activation of a root tab SHALL retain focus on that tab after its retained subtree is reparented. Keyboard voting SHALL restore focus to the equivalent decision button on the next ready discovery card only while focus remains in the discovery context; it SHALL NOT steal focus after the user moves elsewhere. Outgoing discovery content SHALL be excluded from focus as well as pointer input and semantics. Underline tabs continue without focus outlines by explicit design decision.
+
+Page titles and section headings SHALL expose native heading semantics. Loading and recovery copy SHALL expose polite live-region semantics, with recovery actions remaining separate accessible controls. These additions SHALL preserve native text selection, layout, transitions and scroll restoration.
 
 #### Scenario: Narrow or enlarged interface
 - **WHEN** the viewport is 320 logical pixels wide or text is enlarged
@@ -87,7 +91,7 @@ The application SHALL expose Settings in its primary navigation with Light, Dark
 - **AND** unavailable storage does not prevent launch or session-local selection
 
 ### Requirement: Native text selection
-Read-only application text SHALL support native selection and copying, including headings, breed information, discovery labels, Settings explanations and status messages. Action labels and navigation controls SHALL retain their existing interactions. Selected text SHALL use the brand700 background and white foreground while retaining native selection, copying and platform menus. Intrinsically colored emoji may retain their colors. Selecting text SHALL NOT vote or navigate; photograph swipes and photograph/link details entry SHALL remain available.
+Read-only application text SHALL support native selection and copying, including headings, breed information, Settings explanations and status messages. The draggable discovery card title SHALL remain non-selectable so a drag beginning over its text reaches the existing card swipe recognizer; this exception SHALL NOT affect catalog or detail text selection. Action labels and navigation controls SHALL retain their existing interactions. Selected text SHALL use the brand700 background and white foreground while retaining native selection, copying and platform menus. Intrinsically colored emoji may retain their colors. Selecting text SHALL NOT vote or navigate; photograph swipes and photograph/link details entry SHALL remain available.
 
 ### Requirement: Measurement preference
 Settings SHALL offer Metric and Imperial using the existing tab controls. Metric is the initial preference. Selection SHALL apply immediately to breed measurements and persist across launches when local storage is available. Storage failure SHALL leave the session choice usable. Preference changes SHALL NOT alter discovery, voting or navigation history beyond normal navigation between views.
@@ -95,3 +99,5 @@ Settings SHALL offer Metric and Imperial using the existing tab controls. Metric
 #### Scenario: Restore measurement choice
 - **WHEN** the user selects Imperial and restarts the app with working local storage
 - **THEN** Imperial remains selected and Details prefers supplied imperial measurements
+
+Recovery content SHALL grow to accommodate enlarged text and remain part of the owning page’s vertical scroll, without an independent photo-slot scroller. Loaded photographs SHALL retain their designed heights. Status regions SHALL omit their decorative minimum height when the viewport is shorter than that minimum, while preserving content padding and recovery actions.

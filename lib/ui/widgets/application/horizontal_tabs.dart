@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 
 import '../../theme.dart';
 import '../base/app_tooltip.dart';
+import '../internal/tab_scroll_view.dart';
 import 'tab_button.dart';
 import 'tab_item.dart';
 import 'tabs_select.dart';
@@ -127,6 +128,11 @@ class HorizontalTabs<T> extends StatelessWidget {
                   child: tab,
                 );
               }
+              tab = SelectedTabReveal(
+                key: ValueKey(item.value),
+                selected: item.value == value,
+                child: tab,
+              );
               children.add(expand ? Expanded(child: tab) : tab);
             }
             final mainAxisSize = expand ? MainAxisSize.max : MainAxisSize.min;
@@ -144,24 +150,17 @@ class HorizontalTabs<T> extends StatelessWidget {
                     spacing: gap,
                     children: children,
                   );
-            return expand
-                ? row
-                : SingleChildScrollView(
-                    clipBehavior: Clip.none,
-                    scrollDirection: Axis.horizontal,
-                    child: Builder(
-                      builder: (context) => ClipRect(
-                        clipper: _TabViewportClipper(
-                          Scrollable.of(context).position,
-                          decorationOutset: _tabDecorationOutset(
-                            style,
-                            v.effects,
-                          ),
-                        ),
-                        child: row,
+            return TabScrollView(
+              decorationOutset: _tabDecorationOutset(style, v.effects),
+              child: expand
+                  ? ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minWidth: constraints.maxWidth,
                       ),
-                    ),
-                  );
+                      child: IntrinsicWidth(child: row),
+                    )
+                  : row,
+            );
           },
         ),
       ),
@@ -252,40 +251,4 @@ double _tabDecorationOutset(HorizontalTabsStyle style, UiEffects effects) {
           math.max(shadow.offset.dx.abs(), shadow.offset.dy.abs()),
     ),
   );
-}
-
-// Paint-only clearance: no padding, extra scroll extent or scroll controller.
-// At a scrolled edge content stays clipped; at a content end decorations can
-// extend past the viewport. The 4px minimum matches TabButton's focus outline.
-class _TabViewportClipper extends CustomClipper<Rect> {
-  _TabViewportClipper(this.position, {required this.decorationOutset})
-    : super(reclip: position);
-
-  final ScrollPosition position;
-  final double decorationOutset;
-
-  @override
-  Rect getClip(Size size) {
-    if (!position.hasContentDimensions) {
-      return (Offset.zero & size).inflate(decorationOutset);
-    }
-    final reversed = position.axisDirection == AxisDirection.left;
-    final start = reversed
-        ? size.width - position.viewportDimension - position.pixels
-        : position.pixels;
-    final end = start + position.viewportDimension;
-    return Rect.fromLTRB(
-      start <= 0 ? -decorationOutset : start,
-      -decorationOutset,
-      end >= size.width ? size.width + decorationOutset : end,
-      size.height + decorationOutset,
-    );
-  }
-
-  @override
-  Rect getApproximateClipRect(Size size) => getClip(size);
-
-  @override
-  // Viewport dimensions can change without notifying scroll listeners.
-  bool shouldReclip(_TabViewportClipper oldClipper) => true;
 }

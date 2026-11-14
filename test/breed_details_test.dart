@@ -80,4 +80,112 @@ void main() {
       'breeds/abys',
     ]);
   });
+  test('catalog pages preserve server order and totals, share retrieval and recover', () async {
+    final transport = FakeTransport();
+    final api = transport.attach();
+    final cache = CachedQuery.asNewInstance();
+    addTearDown(() async {
+      api.close();
+      await cache.dispose();
+    });
+    final queries = BreedQueries(api, cache);
+    transport.respond = (_) async => jsonBody([
+      {'id': 'abys', 'name': 'Abyssinian'},
+      {'id': 'bad', 'name': null},
+      null,
+      {'id': 'beng', 'name': 'Bengal'},
+    ])..headers['pagination-count'] = ['7'];
+    final catalog = queries.catalog(page: 0, limit: 6);
+    final results = await Future.wait([
+      catalog.fetch(),
+      queries.catalog(page: 0, limit: 6).fetch(),
+    ]);
+    expect(results.first.data?.breeds.map((b) => b.name), [
+      'Abyssinian',
+      'Bengal',
+    ]);
+    expect(results.last.data?.total, 7);
+    expect(transport.requests.single.queryParameters, {
+      'page': 0,
+      'limit': 6,
+      'order': 'ASC',
+    });
+
+    transport.respond = (_) async => jsonBody([
+      {'id': 'siam', 'name': 'Siamese'},
+    ])..headers['pagination-count'] = ['7'];
+    final second = await queries.catalog(page: 1, limit: 6).fetch();
+    expect(second.data?.breeds.single.name, 'Siamese');
+    expect(second.data?.total, 7);
+    expect(transport.requests.last.queryParameters, {
+      'page': 1,
+      'limit': 6,
+      'order': 'ASC',
+    });
+    expect((await catalog.fetch()).data?.breeds.first.name, 'Abyssinian');
+    expect(transport.requests.length, 2);
+
+    transport.respond = (_) async => jsonBody({'invalid': 'structure'});
+    final failed = await catalog.refetch();
+    expect(failed.isError, true);
+    expect(failed.data?.breeds.length, 2);
+    transport.respond = (_) async => jsonBody([
+      {'id': 'beng', 'name': 'Bengal'},
+    ]);
+    expect((await catalog.refetch()).isError, true);
+    transport.respond = (_) async => jsonBody([
+      {'id': 'beng', 'name': 'Bengal'},
+    ])..headers['pagination-count'] = ['7'];
+    final recovered = await catalog.refetch();
+    expect(recovered.isSuccess, true);
+    expect(recovered.data?.breeds.single.id, 'beng');
+    expect(transport.requests.every((r) => r.path == 'breeds'), true);
+  });
+
+  test('representative images use supplied URLs or references without requiring a photograph', () async {
+    final transport = FakeTransport();
+    final api = transport.attach();
+    final cache = CachedQuery.asNewInstance();
+    addTearDown(() async {
+      api.close();
+      await cache.dispose();
+    });
+    final queries = BreedQueries(api, cache);
+    const supplied = Breed(
+      id: 'abys',
+      name: 'Abyssinian',
+      imageUrl: 'https://images.example/supplied.png',
+    );
+    expect(
+      (await queries.photograph(supplied).fetch()).data,
+      supplied.imageUrl,
+    );
+    expect(
+      (await queries
+              .photograph(const Breed(id: 'none', name: 'No photo'))
+              .fetch())
+          .isSuccess,
+      true,
+    );
+    expect(transport.requests, isEmpty);
+    const referenced = Breed(
+      id: 'beng',
+      name: 'Bengal',
+      referenceImageId: 'reference',
+    );
+    transport.respond = (_) async =>
+        jsonBody({'url': 'http://images.example/insecure.png'});
+    final query = queries.photograph(referenced);
+    expect((await query.fetch()).isError, true);
+    transport.respond = (_) async =>
+        jsonBody({'url': 'https://images.example/reference.png'});
+    expect(
+      (await query.refetch()).data,
+      'https://images.example/reference.png',
+    );
+    expect(transport.requests.map((r) => r.path), [
+      'images/reference',
+      'images/reference',
+    ]);
+  });
 }

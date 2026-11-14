@@ -4,7 +4,7 @@ import 'package:cat_tinder/ui/theme.dart';
 import 'package:cat_tinder/ui/widgets/application/empty_state.dart';
 import 'package:cat_tinder/ui/widgets/base/app_button.dart';
 
-import '../../layouts/application_layout.dart';
+import '../layouts/application_layout.dart';
 
 /// Shared presentation for the independent photograph and information retries.
 class DetailRecovery extends StatelessWidget {

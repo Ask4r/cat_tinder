@@ -39,35 +39,41 @@ class EmptyState extends StatelessWidget {
         SizedBox(height: variables.space(compact ? 4 : 5)),
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 352),
-          child: SelectionArea(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              spacing: variables.space(compact ? 1 : 2),
-              children: [
-                SelectionForeground(
-                  child: Text(
-                    title,
-                    textAlign: TextAlign.center,
-                    style:
-                        (large
-                                ? variables.text.textXl
-                                : compact
-                                ? variables.text.textMd
-                                : variables.text.textLg)
-                            .copyWith(fontWeight: FontWeight.w600),
+          child: Semantics(
+            container: true,
+            liveRegion: true,
+            child: SelectionArea(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                spacing: variables.space(compact ? 1 : 2),
+                children: [
+                  SelectionForeground(
+                    child: Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style:
+                          (large
+                                  ? variables.text.textXl
+                                  : compact
+                                  ? variables.text.textMd
+                                  : variables.text.textLg)
+                              .copyWith(fontWeight: FontWeight.w600),
+                    ),
                   ),
-                ),
-                SelectionForeground(
-                  child: Text(
-                    message,
-                    textAlign: TextAlign.center,
-                    style:
-                        (large ? variables.text.textMd : variables.text.textSm)
-                            .copyWith(color: variables.colors.textTertiary),
+                  SelectionForeground(
+                    child: Text(
+                      message,
+                      textAlign: TextAlign.center,
+                      style:
+                          (large
+                                  ? variables.text.textMd
+                                  : variables.text.textSm)
+                              .copyWith(color: variables.colors.textTertiary),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

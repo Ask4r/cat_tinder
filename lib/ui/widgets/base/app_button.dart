@@ -21,6 +21,7 @@ class AppButton extends StatefulWidget {
     this.icon,
     this.trailingIcon,
     this.onPressed,
+    this.focusNode,
     this.size = AppButtonSize.xl,
     this.hierarchy = AppButtonHierarchy.primary,
     this.loading = false,
@@ -40,6 +41,7 @@ class AppButton extends StatefulWidget {
   final String? icon;
   final String? trailingIcon;
   final VoidCallback? onPressed;
+  final FocusNode? focusNode;
   final AppButtonSize size;
 
   @override
@@ -227,6 +229,7 @@ class _AppButtonState extends State<AppButton> {
         ? _TextRippleButton(
             style: style,
             statesController: _states,
+            focusNode: widget.focusNode,
             clipBehavior: Clip.none,
             onPressed: callback,
             child: accessibleContent,
@@ -235,6 +238,7 @@ class _AppButtonState extends State<AppButton> {
         ? _FilledRippleButton(
             style: style,
             statesController: _states,
+            focusNode: widget.focusNode,
             clipBehavior: Clip.none,
             onPressed: callback,
             child: accessibleContent,
@@ -242,6 +246,7 @@ class _AppButtonState extends State<AppButton> {
         : _OutlinedRippleButton(
             style: style,
             statesController: _states,
+            focusNode: widget.focusNode,
             clipBehavior: Clip.none,
             onPressed: callback,
             child: accessibleContent,
@@ -478,6 +483,7 @@ class _TextRippleButton extends TextButton {
     super.style,
     super.clipBehavior,
     super.statesController,
+    super.focusNode,
   });
 
   @override
@@ -496,6 +502,7 @@ class _FilledRippleButton extends FilledButton {
     super.style,
     super.clipBehavior,
     super.statesController,
+    super.focusNode,
   });
 
   @override
@@ -514,6 +521,7 @@ class _OutlinedRippleButton extends OutlinedButton {
     super.style,
     super.clipBehavior,
     super.statesController,
+    super.focusNode,
   });
 
   @override

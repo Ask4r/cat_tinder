@@ -210,10 +210,13 @@ class _Heading extends StatelessWidget {
   const _Heading(this.text);
   final String text;
   @override
-  Widget build(BuildContext context) => SelectionForeground(
-    child: Text(
-      text,
-      style: context.ui.text.textLg.copyWith(fontWeight: FontWeight.w600),
+  Widget build(BuildContext context) => Semantics(
+    header: true,
+    child: SelectionForeground(
+      child: Text(
+        text,
+        style: context.ui.text.textLg.copyWith(fontWeight: FontWeight.w600),
+      ),
     ),
   );
 }

@@ -14,20 +14,26 @@ class UiRadii {
     this.md = 8,
     this.lg = 10,
     this.xl = 12,
+    this.xxl = 16,
+    this.full = 9999,
   });
-  final double xs, sm, md, lg, xl;
+  final double xs, sm, md, lg, xl, xxl, full;
   UiRadii copyWith({
     double? xs,
     double? sm,
     double? md,
     double? lg,
     double? xl,
+    double? xxl,
+    double? full,
   }) => UiRadii(
     xs: xs ?? this.xs,
     sm: sm ?? this.sm,
     md: md ?? this.md,
     lg: lg ?? this.lg,
     xl: xl ?? this.xl,
+    xxl: xxl ?? this.xxl,
+    full: full ?? this.full,
   );
   UiRadii lerp(UiRadii other, double t) => UiRadii(
     xs: lerpDouble(xs, other.xs, t)!,
@@ -35,6 +41,8 @@ class UiRadii {
     md: lerpDouble(md, other.md, t)!,
     lg: lerpDouble(lg, other.lg, t)!,
     xl: lerpDouble(xl, other.xl, t)!,
+    xxl: lerpDouble(xxl, other.xxl, t)!,
+    full: lerpDouble(full, other.full, t)!,
   );
 }
 

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -8,6 +6,7 @@ import 'package:cat_tinder/state/discovery.dart';
 import '../../layouts/application_layout.dart';
 import 'discovery_status.dart';
 import '../../widgets/web_photograph.dart';
+import '../../widgets/photograph_deadline.dart';
 
 /// Owns photograph rendering and readiness for one discovery encounter.
 class DiscoveryPhotograph extends StatefulWidget {
@@ -33,7 +32,10 @@ class DiscoveryPhotograph extends StatefulWidget {
 class _DiscoveryPhotographState extends State<DiscoveryPhotograph> {
   bool _ready = false;
   bool _reportedFailure = false;
-  Timer? _decodeDeadline;
+  late final _decodeDeadline = PhotographDeadline(
+    Duration(seconds: kIsWeb ? 9 : 3),
+    _failed,
+  );
 
   @override
   void didUpdateWidget(covariant DiscoveryPhotograph oldWidget) {
@@ -42,27 +44,27 @@ class _DiscoveryPhotographState extends State<DiscoveryPhotograph> {
         (oldWidget.encounter.photoFailed && !widget.encounter.photoFailed)) {
       _ready = false;
       _reportedFailure = false;
-      _decodeDeadline?.cancel();
+      _decodeDeadline.cancel();
     }
   }
 
   void _decoded() {
     if (_ready || !mounted || widget.encounter.photoFailed) return;
-    _decodeDeadline?.cancel();
+    _decodeDeadline.cancel();
     setState(() => _ready = true);
     widget.onReady();
   }
 
   void _failed() {
-    if (_reportedFailure || !mounted) return;
+    if (_ready || _reportedFailure || !mounted) return;
     _reportedFailure = true;
-    _decodeDeadline?.cancel();
+    _decodeDeadline.cancel();
     widget.onDecodeFailure();
   }
 
   @override
   void dispose() {
-    _decodeDeadline?.cancel();
+    _decodeDeadline.cancel();
     super.dispose();
   }
 
@@ -72,28 +74,29 @@ class _DiscoveryPhotographState extends State<DiscoveryPhotograph> {
     if ((kIsWeb || encounter.bytes != null) &&
         !encounter.photoFailed &&
         !_ready &&
-        !_reportedFailure &&
-        !(_decodeDeadline?.isActive ?? false)) {
-      _decodeDeadline = Timer(Duration(seconds: kIsWeb ? 9 : 3), _failed);
+        !_reportedFailure) {
+      _decodeDeadline.start();
+    }
+    final height =
+        MediaQuery.sizeOf(context).width >= ApplicationLayout.desktopBreakpoint
+        ? 360.0
+        : 300.0;
+    if (encounter.photoFailed) {
+      return ConstrainedBox(
+        constraints: BoxConstraints(minHeight: height),
+        child: DiscoveryRecovery(
+          message: "This cat photo couldn't load.",
+          onRetry: () async {
+            if (kIsWeb) await webPhotograph(encounter.image.url).evict();
+            if (mounted) widget.onRetry();
+          },
+          onSkip: widget.onSkip,
+        ),
+      );
     }
     return SizedBox(
-      height:
-          MediaQuery.sizeOf(context).width >=
-              ApplicationLayout.desktopBreakpoint
-          ? 360
-          : 300,
-      child: encounter.photoFailed
-          ? DiscoveryRecovery(
-              message: "This cat photo couldn't load.",
-              onRetry: () async {
-                if (kIsWeb) {
-                  await webPhotograph(encounter.image.url).evict();
-                }
-                if (mounted) widget.onRetry();
-              },
-              onSkip: widget.onSkip,
-            )
-          : !kIsWeb && encounter.bytes == null
+      height: height,
+      child: !kIsWeb && encounter.bytes == null
           ? DiscoveryLoading(compact: true)
           : Image(
               image: kIsWeb
@@ -104,9 +107,11 @@ class _DiscoveryPhotographState extends State<DiscoveryPhotograph> {
                   'Photograph of a ${encounter.image.breeds.first.name} cat',
               frameBuilder: (context, child, frame, synchronous) {
                 if (frame != null || synchronous) {
-                  WidgetsBinding.instance.addPostFrameCallback(
-                    (_) => _decoded(),
-                  );
+                  if (!_ready) {
+                    WidgetsBinding.instance.addPostFrameCallback(
+                      (_) => _decoded(),
+                    );
+                  }
                   return child;
                 }
                 return DiscoveryLoading(compact: true);

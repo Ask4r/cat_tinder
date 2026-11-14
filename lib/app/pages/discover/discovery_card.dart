@@ -13,6 +13,8 @@ class DiscoveryCard extends StatefulWidget {
     super.key,
     required this.encounter,
     required this.onDecision,
+    this.focusDecision,
+    required this.decisionFocusAnchor,
     required this.onRetry,
     required this.onSkip,
     required this.onDecodeFailure,
@@ -20,7 +22,9 @@ class DiscoveryCard extends StatefulWidget {
     required this.onDetails,
   });
   final Encounter encounter;
-  final ValueChanged<bool> onDecision;
+  final void Function(bool liked, bool focused) onDecision;
+  final bool? focusDecision;
+  final FocusNode decisionFocusAnchor;
   final VoidCallback onRetry;
   final VoidCallback onSkip;
   final VoidCallback onDecodeFailure;
@@ -33,6 +37,8 @@ class DiscoveryCard extends StatefulWidget {
 
 class _DiscoveryCardState extends State<DiscoveryCard>
     with SingleTickerProviderStateMixin {
+  final _likeFocus = FocusNode();
+  final _dislikeFocus = FocusNode();
   bool _ready = false;
   bool _decided = false;
   double _drag = 0;
@@ -81,10 +87,20 @@ class _DiscoveryCardState extends State<DiscoveryCard>
     if (_ready || !mounted || widget.encounter.photoFailed) return;
     setState(() => _ready = true);
     widget.onReady();
+    final decision = widget.focusDecision;
+    final anchor = widget.decisionFocusAnchor;
+    if (decision != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _ready && !_decided && anchor.hasPrimaryFocus) {
+          (decision ? _likeFocus : _dislikeFocus).requestFocus();
+        }
+      });
+    }
   }
 
   void _decide(bool liked) {
     if (!_ready || _decided || widget.encounter.photoFailed) return;
+    final focused = !_dragging && (liked ? _likeFocus : _dislikeFocus).hasFocus;
     _tiltTicker.stop();
     setState(() {
       _decided = true;
@@ -96,7 +112,7 @@ class _DiscoveryCardState extends State<DiscoveryCard>
           MediaQuery.sizeOf(context).width + size.width + size.height;
       _drag = (liked ? 1 : -1) * distance;
     });
-    widget.onDecision(liked);
+    widget.onDecision(liked, focused);
   }
 
   void _resetDrag() {
@@ -111,6 +127,8 @@ class _DiscoveryCardState extends State<DiscoveryCard>
 
   @override
   void dispose() {
+    _likeFocus.dispose();
+    _dislikeFocus.dispose();
     _tiltTicker.dispose();
     super.dispose();
   }
@@ -193,6 +211,8 @@ class _DiscoveryCardState extends State<DiscoveryCard>
                   DiscoveryCardFooter(
                     breedName: encounter.image.breeds.first.name,
                     enabled: enabled,
+                    likeFocus: _likeFocus,
+                    dislikeFocus: _dislikeFocus,
                     onDecision: _decide,
                     onDetails: widget.onDetails,
                   ),

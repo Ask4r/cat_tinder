@@ -46,6 +46,7 @@ class ApplicationPage extends StatelessWidget {
                       children: [
                         if (selected != null) ...[
                           HorizontalTabs<String>(
+                            size: TabSize.md,
                             tooltipViewportPadding: EdgeInsets.all(
                               ApplicationLayout.containerPadding(context),
                             ),
@@ -56,8 +57,6 @@ class ApplicationPage extends StatelessWidget {
                               TabItem(
                                 value: 'breeds',
                                 label: 'Breeds',
-                                enabled: false,
-                                tooltip: 'Breed browsing is not available yet.',
                                 semanticIdentifier: 'breeds_tab',
                               ),
                               TabItem(

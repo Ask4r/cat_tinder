@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 import 'internal/catalog_theme.dart';
+import 'ui/widgets/application/pagination/sheet.dart';
+import 'ui/widgets/application/pagination/playground.dart';
 import 'ui/widgets/assets/app_icon/playground.dart';
 import 'ui/widgets/base/app_button/sheet.dart';
 import 'ui/widgets/base/app_button/playground.dart';
@@ -67,6 +69,11 @@ class ComponentCatalog extends StatelessWidget {
             name: 'HorizontalTabs',
             sheet: const HorizontalTabsSheet(),
             playground: buildHorizontalTabsPlayground,
+          ),
+          _component(
+            name: 'Pagination',
+            sheet: const PaginationSheet(),
+            playground: buildPaginationPlayground,
           ),
           _component(
             name: 'ThemeSelector',

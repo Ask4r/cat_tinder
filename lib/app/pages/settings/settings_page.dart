@@ -189,10 +189,13 @@ class _SectionHeading extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: ui.space(1),
           children: [
-            SelectionForeground(
-              child: Text(
-                title,
-                style: ui.text.textLg.copyWith(fontWeight: FontWeight.w600),
+            Semantics(
+              header: true,
+              child: SelectionForeground(
+                child: Text(
+                  title,
+                  style: ui.text.textLg.copyWith(fontWeight: FontWeight.w600),
+                ),
               ),
             ),
             SelectionForeground(

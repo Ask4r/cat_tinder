@@ -59,6 +59,8 @@ class LoadingState extends StatelessWidget {
       child: MouseRegion(
         cursor: SystemMouseCursors.wait,
         child: Semantics(
+          container: true,
+          liveRegion: true,
           label: text == null ? 'Loading' : null,
           child: Column(
             mainAxisSize: MainAxisSize.min,

@@ -20,10 +20,13 @@ Where one breed identity is required for an image, the application SHALL use the
 - **AND** other usable records remain available; Retry is offered only if the batch has no usable records and no queued content remains
 
 ### Requirement: Complete catalog
-The Breeds destination SHALL show all available valid breeds in alphabetical order, not only the illustrated examples. Each entire breed row SHALL open information for that breed.
+The Breeds destination SHALL show all available valid breeds in alphabetical order, not only the illustrated examples. Each entire breed card and its View breed details link SHALL open information for that breed. The responsive catalog SHALL display six cards per page. Desktop pagination SHALL provide numbered pages, noninteractive ellipses and Previous/Next; mobile SHALL provide Previous/Next and Page X of Y. The API request SHALL use `limit=6`, zero-based `page` and `order=ASC`. Total breeds and page count SHALL derive from the browser-readable `pagination-count` header, before malformed-record filtering. Each page SHALL retain server order and skip malformed records without fetching other pages to fill gaps; invalid response structure, invalid/missing total metadata or no usable records SHALL enter page-scoped recovery. Cached Query SHALL own independently keyed page results and in-flight retrieval. Previous SHALL be disabled on the first page and Next on the last. Selecting another page SHALL replace the cards and return the existing scrollable to the top by requesting only the selected page when uncached or stale, without a tab-history entry. Returning from details or another root SHALL retain the selected page and native scroll position.
+
+### Requirement: Breed card interaction feedback
+Breed card surfaces SHALL fade to the shared `bgPrimaryHover` color on pointer hover over 100ms, with immediate hover changes under reduced motion. Mouse presses SHALL NOT add a ripple or separate pressed fill. Touch presses SHALL use Flutter's native InkRipple in the same hover color without a simultaneous pressed-background highlight. Feedback SHALL retain the card's rounded clipping, photograph appearance, native text selection, nested links/photo recovery controls and single navigation activation. Flutter SHALL own hover detection, gestures and ink animation lifecycle.
 
 #### Scenario: Select a catalog breed
-- **WHEN** the user selects a loaded breed row
+- **WHEN** the user selects a loaded breed card
 - **THEN** Details shows that selected breed's information without changing discovery or voting
 
 ### Requirement: Shared contextual details
@@ -80,3 +83,6 @@ Details SHALL use the persisted Metric/Imperial preference for weight and height
 
 ### Requirement: Loading-to-content transition
 Before the initial breed-detail query has usable data, the information column SHALL show the existing loading component. On completion, it SHALL crossfade to loaded information over 200ms using ease-in-out timing; reduced-motion mode SHALL switch immediately. The captured photograph and Back control SHALL remain outside this transition. Query failure SHALL reveal available seed facts with Retry. Existing loaded data SHALL remain visible during refresh and after refresh failure. Outgoing transition content SHALL not receive pointer input, focus or expose duplicate semantics.
+
+### Requirement: Catalog loading transition
+The catalog status/content region SHALL crossfade between initial loading, recovery and usable catalog content over 200ms with ease-in-out timing. Reduced-motion mode SHALL switch immediately. The page heading and All breeds heading SHALL remain outside the transition. Outgoing content SHALL immediately stop accepting pointer input, focus and semantics. Switching to an uncached page SHALL use this same loading/recovery/content transition. Switching directly between cached pages SHALL update the existing content without replaying the entrance transition. Available data for the selected page SHALL remain visible during refresh or refresh failure; data from a different page SHALL NOT be shown as the selected page. Retry SHALL fetch the selected page. Late responses for previously selected pages SHALL remain confined to their own query cache.

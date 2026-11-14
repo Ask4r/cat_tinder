@@ -25,10 +25,13 @@ class PageHeader extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: v.space(.5),
         children: [
-          SelectionForeground(
-            child: Text(
-              title,
-              style: v.text.textXl.copyWith(fontWeight: FontWeight.w600),
+          Semantics(
+            header: true,
+            child: SelectionForeground(
+              child: Text(
+                title,
+                style: v.text.textXl.copyWith(fontWeight: FontWeight.w600),
+              ),
             ),
           ),
           SelectionForeground(

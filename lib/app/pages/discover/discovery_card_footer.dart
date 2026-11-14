@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:cat_tinder/ui/widgets/internal/selection_foreground.dart';
 
 import 'package:cat_tinder/ui/theme.dart';
 import 'package:cat_tinder/ui/widgets/base/app_button.dart';
@@ -11,12 +10,16 @@ class DiscoveryCardFooter extends StatelessWidget {
     super.key,
     required this.breedName,
     required this.enabled,
+    required this.likeFocus,
+    required this.dislikeFocus,
     required this.onDecision,
     required this.onDetails,
   });
 
   final String breedName;
   final bool enabled;
+  final FocusNode likeFocus;
+  final FocusNode dislikeFocus;
   final ValueChanged<bool> onDecision;
   final VoidCallback onDetails;
 
@@ -32,14 +35,11 @@ class DiscoveryCardFooter extends StatelessWidget {
       children: [
         Semantics(
           identifier: 'cat_breed_name',
-          child: SelectionArea(
-            child: SelectionForeground(
-              child: Text(
-                breedName,
-                style: context.ui.text.displayXs.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+          header: true,
+          child: Text(
+            breedName,
+            style: context.ui.text.displayXs.copyWith(
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
@@ -60,6 +60,7 @@ class DiscoveryCardFooter extends StatelessWidget {
               Semantics(
                 identifier: 'dislike_button',
                 child: AppButton(
+                  focusNode: dislikeFocus,
                   hierarchy: AppButtonHierarchy.secondary,
                   onPressed: enabled ? () => onDecision(false) : null,
                   icon: 'close',
@@ -69,6 +70,7 @@ class DiscoveryCardFooter extends StatelessWidget {
               Semantics(
                 identifier: 'like_button',
                 child: AppButton(
+                  focusNode: likeFocus,
                   hierarchy: AppButtonHierarchy.primary,
                   onPressed: enabled ? () => onDecision(true) : null,
                   icon: 'heart',

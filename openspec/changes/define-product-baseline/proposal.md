@@ -2,7 +2,7 @@
 
 ## Why
 
-Record the agreed product behavior before implementation so the assignment, Figma references, and evolving conversation have one reviewable baseline. The baseline began as planning only. Discovery, Settings appearance selection and retained root-tab navigation have since been explicitly authorized and implemented; discovery-origin details and measurement preferences are implemented; catalog and delivery remain planned. See tasks.md and discovery-implementation.md for scope and verification.
+Record the agreed product behavior before implementation so the assignment, Figma references, and evolving conversation have one reviewable baseline. The baseline began as planning only. Discovery, Settings appearance selection and retained root-tab navigation have since been explicitly authorized and implemented; discovery-origin details and measurement preferences are implemented; the breed catalog and catalog-origin details are now implemented; application-wide acceptance and delivery remain planned. See tasks.md and discovery-implementation.md for scope and verification.
 
 ## What Changes
 

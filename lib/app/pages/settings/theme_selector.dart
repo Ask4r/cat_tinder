@@ -5,6 +5,7 @@ import 'package:cat_tinder/state/appearance.dart';
 import 'settings_tab_fill.dart';
 
 import 'package:cat_tinder/ui/theme.dart';
+import 'package:cat_tinder/ui/widgets/internal/tab_scroll_view.dart';
 import 'package:cat_tinder/ui/widgets/application/tab_button.dart';
 
 /// Appearance controls keep their ink and fill synchronized with AnimatedTheme.
@@ -19,33 +20,48 @@ class ThemeSelector extends StatelessWidget {
   final ValueChanged<Appearance> onChanged;
 
   @override
-  Widget build(BuildContext context) => Row(
-    spacing: context.ui.space(1),
-    children: [
-      for (final appearance in Appearance.values)
-        Expanded(
-          child: TabButton(
-            style: TabButtonStyle.gray,
-            fillAnimationBuilder: (context, animation, paint) =>
-                animateSettingsTabFill(
-                  context,
-                  animation,
-                  paint,
-                  waitForSelectionRipple: true,
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => TabScrollView(
+      decorationOutset: 4,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minWidth: constraints.hasBoundedWidth ? constraints.maxWidth : 0,
+        ),
+        child: IntrinsicWidth(
+          child: Row(
+            spacing: context.ui.space(1),
+            children: [
+              for (final appearance in Appearance.values)
+                Expanded(
+                  child: SelectedTabReveal(
+                    selected: appearance == value,
+                    child: TabButton(
+                      style: TabButtonStyle.gray,
+                      fillAnimationBuilder: (context, animation, paint) =>
+                          animateSettingsTabFill(
+                            context,
+                            animation,
+                            paint,
+                            waitForSelectionRipple: true,
+                          ),
+                      rippleFactoryBuilder: _ThemeRippleFactory.new,
+                      label: switch (appearance) {
+                        Appearance.light => 'Light',
+                        Appearance.dark => 'Dark',
+                        Appearance.system => 'System',
+                      },
+                      selected: appearance == value,
+                      onPressed: () {
+                        if (appearance != value) onChanged(appearance);
+                      },
+                    ),
+                  ),
                 ),
-            rippleFactoryBuilder: _ThemeRippleFactory.new,
-            label: switch (appearance) {
-              Appearance.light => 'Light',
-              Appearance.dark => 'Dark',
-              Appearance.system => 'System',
-            },
-            selected: appearance == value,
-            onPressed: () {
-              if (appearance != value) onChanged(appearance);
-            },
+            ],
           ),
         ),
-    ],
+      ),
+    ),
   );
 }
 

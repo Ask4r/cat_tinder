@@ -7,7 +7,7 @@ Let people browse random cat photographs and express preferences without waiting
 ## ADDED Requirements
 
 ### Requirement: Usable discovery card
-Discover SHALL show a random API image and its associated breed name. A ready card SHALL have a usable photograph and breed identity. The application SHALL prepare the next image and photograph ahead of the next action when possible.
+Discover SHALL show a random API image and its associated breed name. A ready card SHALL have a usable photograph and breed identity. Horizontal drags starting over the card title SHALL use the same swipe recognition, threshold and animation as drags on its other non-control surfaces. The title SHALL remain accessible text but SHALL NOT start text selection. The application SHALL prepare the next image and photograph ahead of the next action when possible.
 
 #### Scenario: First launch
 - **WHEN** the app opens

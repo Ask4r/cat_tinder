@@ -99,7 +99,12 @@ class _DiscoveryStatusFrame extends StatelessWidget {
     return Container(
       constraints: compact
           ? null
-          : BoxConstraints(minHeight: desktop ? 534 : 458),
+          : BoxConstraints(
+              minHeight: ApplicationLayout.statusMinHeight(
+                context,
+                desktop ? 534 : 458,
+              ),
+            ),
       decoration: BoxDecoration(
         color: compact
             ? variables.colors.bgSecondary
@@ -108,21 +113,9 @@ class _DiscoveryStatusFrame extends StatelessWidget {
             ? null
             : BorderRadius.circular(variables.radii.xl),
       ),
-      child: LayoutBuilder(
-        builder: (context, constraints) => SingleChildScrollView(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: constraints.hasBoundedHeight
-                  ? constraints.maxHeight
-                  : constraints.minHeight,
-            ),
-            child: Padding(
-              padding: padding,
-              child: Center(child: child),
-            ),
-          ),
-        ),
-      ),
+      alignment: Alignment.center,
+      padding: padding,
+      child: child,
     );
   }
 }

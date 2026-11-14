@@ -7,6 +7,10 @@ abstract final class ApplicationLayout {
   static const desktopBreakpoint = 768.0;
   static const maxWidth = 1280.0;
 
+  // Short viewports should not reserve blank space above recovery feedback.
+  static double statusMinHeight(BuildContext context, double preferred) =>
+      MediaQuery.sizeOf(context).height < preferred ? 0 : preferred;
+
   static double containerPadding(BuildContext context) =>
       MediaQuery.sizeOf(context).width >= desktopBreakpoint
       ? context.ui.space(8)
