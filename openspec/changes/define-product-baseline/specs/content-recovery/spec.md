@@ -39,7 +39,7 @@ No network, connection loss, HTTP errors, invalid response structures, and disco
 
 #### Scenario: Offline startup or mid-session outage
 - **WHEN** fetching content fails without usable results
-- **THEN** the affected destination shows an error and Retry while retaining global navigation
+- **THEN** the affected destination shows an error and Retry while retaining root tabs on root views or contextual Back on Details
 
 #### Scenario: Configuration failure
 - **WHEN** service access fails due to missing or rejected credentials
@@ -82,3 +82,6 @@ A vote-endpoint failure SHALL NOT trigger content failure UI. A content-endpoint
 - **WHEN** voting fails while discovery succeeds, or discovery fails while voting succeeds
 - **THEN** only the discovery failure, if any, receives user-facing recovery
 - **AND** vote delivery never controls content navigation or recovery
+
+### Requirement: Independent detail status presentation
+Details SHALL use separate photo and information loading/recovery regions. Pending regions SHALL use the dedicated loading component with “Loading photo...” and “Loading breed details...”. Failed regions SHALL use the shared empty-state component with an alert-circle icon and their own primary Try again action. Photo failure SHALL show “Couldn't load this photo” and “This breed photo couldn't load.”; information failure SHALL show “Couldn't load breed details” and “Check your connection and try again.”. Recovery SHALL preserve the known breed identity, available facts, contextual Back and independent successful content. Both failures may be displayed together. Status presentation SHALL adapt to desktop/mobile and enlarged text without restoring root navigation tabs on Details.

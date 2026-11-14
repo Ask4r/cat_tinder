@@ -2,15 +2,15 @@
 
 ## Context
 
-See [proposal.md](proposal.md) for scope and the explicit no-counter coursework deviation. The baseline began with a Flutter starter. The user subsequently authorized development-plan slice 1 (discovery), which is now implemented. Settings appearance selection and retained root-tab history/crossfades were subsequently authorized and implemented; breed details, catalog and delivery remain planned. See discovery-implementation.md for actual verification and limits.
+See [proposal.md](proposal.md) for scope and the explicit no-counter coursework deviation. The baseline began with a Flutter starter. The user subsequently authorized development-plan slice 1 (discovery), which is now implemented. Settings appearance selection and retained root-tab history/crossfades were subsequently authorized and implemented; discovery-origin details are now implemented; the breed catalog, catalog-origin details and delivery remain planned. See discovery-implementation.md for actual verification and limits.
 
-This artifact records the agreed product behavior and engineering boundaries. The structure, toolchain and discovery query/state integration are settled and implemented. Remaining integration work concerns the planned breed catalog and contextual details, followed by full-application and release verification. The baseline documentation did not itself authorize implementation; subsequent user requests authorized discovery, Settings and navigation. The recent layout extraction and documentation reconciliations did not modify Figma files.
+This artifact records the agreed product behavior and engineering boundaries. The structure, toolchain and discovery query/state integration are settled and implemented. Remaining integration work concerns the planned breed catalog and catalog-origin details, followed by full-application and release verification. The baseline documentation did not itself authorize implementation; subsequent user requests authorized discovery, Settings, navigation and discovery-origin details. The recent layout extraction and documentation reconciliations did not modify Figma files.
 
 ## Goals / Non-Goals
 
 **Goals:** A small coherent discovery product with secondary breed learning, predictable navigation, and non-blocking voting. English copy follows the application reference. Android release APK is the required delivery target; desktop frames describe wider layouts, not an additional platform release obligation.
 
-**Non-Goals:** Counters of any kind, saved collections, account/login, persistent anonymous identity, encounter history, discovery filters, preferences beyond Light/Dark/System appearance, matching, messaging, custom backend, guaranteed vote delivery, offline download system. Assets and detailed visual design development are outside this stage. Figma need not demonstrate interactions through a working prototype.
+**Non-Goals:** Counters of any kind, saved collections, account/login, persistent anonymous identity, encounter history, discovery filters, preferences beyond Light/Dark/System appearance and Metric/Imperial measurements, matching, messaging, custom backend, guaranteed vote delivery, offline download system. Assets and detailed visual design development are outside this stage. Figma need not demonstrate interactions through a working prototype.
 
 ## Decisions
 
@@ -25,7 +25,7 @@ Use the Figma **Cat tinder / Application** section (33:1843), not **Main pages**
 | Shared Details | 33:2757 | 33:1948 |
 | Settings | 112:16607 | 111:16290 |
 
-Retain the accepted design language as implementation proceeds. The latest reviewed Application frames omit visible counters and the separate simplified Cat details views. Unused counter library components do not authorize counting. Settings includes the explicitly approved appearance selector; other legacy Preferences content remains out of scope. Loading and error components have since been added and implemented. A working Figma interaction prototype is not required.
+Retain the accepted design language as implementation proceeds. The latest reviewed Application frames omit visible counters and the separate simplified Cat details views. Unused counter library components do not authorize counting. Settings includes the explicitly approved appearance selector and the subsequently authorized measurement preference; other legacy Preferences content remains out of scope. Loading and error components have since been added and implemented. A working Figma interaction prototype is not required.
 
 ### Data meaning
 
@@ -33,7 +33,7 @@ Discovery uses images, not uniquely identified individual animals. Images have b
 
 ### Small navigation model
 
-Use Discover, Breeds and Settings root tabs and a shared full breed-information UI. Discover and Settings are implemented; Breeds remains disabled until its feature slice is implemented. Settings offers Light, Dark and System appearance, applied immediately and persisted when local storage is available. Discovery-origin and catalog-origin details may be separate pages sharing widgets with different data population; one route or one page class is not required. Discovery entry uses the queue-head image at navigation time and its first listed breed. Catalog entry uses the selected breed and a representative image. Both show the same complete information hierarchy, without a brief-to-full navigation step. The generic Back control returns to the entry context; the highlighted tab also follows that context. Opening or reading details does not pop the queue.
+Use Discover, Breeds and Settings root tabs and a shared full breed-information UI. Discover and Settings are implemented; Breeds remains disabled until its feature slice is implemented. Settings offers Light, Dark and System appearance plus Metric/Imperial measurements (Metric initially), applied immediately and persisted when local storage is available. Details prefers the chosen source unit and falls back to the other supplied unit without conversion. Discovery-origin and catalog-origin details may be separate pages sharing widgets with different data population; one route or one page class is not required. Discovery entry uses the queue-head image at navigation time and its first listed breed. Catalog entry uses the selected breed and a representative image. Both show the same complete information hierarchy, without a brief-to-full navigation step. The generic Back control returns to the entry context; details omit the navigation tabs. Opening or reading details does not pop the queue.
 
 ### Voting without blocking discovery
 
@@ -45,7 +45,7 @@ The local action accepts an encounter decision; it does not claim server confirm
 |---|---|---|
 | Like / right swipe | Primary | Ready, undecided Discover card only |
 | Dislike / left swipe | Primary | Ready, undecided Discover card only |
-| Discover / Breeds / Settings tabs | Global navigation | Every destination, including loading/error states |
+| Discover / Breeds / Settings tabs | Global navigation | Root views, including loading/error states; return from Details with Back |
 | Photograph / View breed details | Secondary | Ready Discover card |
 | Select breed row | Secondary | Loaded catalog |
 | Read information | Secondary | Details |
@@ -66,7 +66,7 @@ The local action accepts an encounter decision; it does not claim server confirm
 | Recover content | Content error → Retry → content/error | Retry only failed content, never an earlier vote |
 | Unavailable image | Discovery image error → Retry or skip | Retry same image; skip submits no vote |
 
-Visible/platform Back in Details restores the origin. Root-tab changes create history entries; platform Back restores the previous entry, and browser Back/Forward restore the recorded selection. With no earlier entry, Back follows normal platform exit. A direct non-Discover root entry returns to Discover first. A Details page highlights its origin tab; selecting a tab from Details opens the root. Selecting an active root tab is a no-op. The shell retains one tab strip and all implemented root views. Per-tab PageStorageKeys restore native scroll offsets; a stable GlobalKey preserves the content subtree when the scrollable is recreated. The strip scrolls with the content. TweenAnimationBuilder drives the 200ms content crossfade, with offstage visibility derived from opacity and no manual completion flag; inactive views immediately lose input, focus, semantics and tickers. Reduced motion skips the transition.
+Visible/platform Back in Details restores the origin. Root-tab changes create history entries; platform Back restores the previous entry, and browser Back/Forward restore the recorded selection. With no earlier entry, Back follows normal platform exit. A direct non-Discover root entry returns to Discover first. Details omits root tabs; visible Back and platform/browser history return to the origin. Selecting an active root tab is a no-op. The shell retains one tab strip and all implemented root views. Per-tab PageStorageKeys restore native scroll offsets; a stable GlobalKey preserves the content subtree when the scrollable is recreated. The strip scrolls with the content. TweenAnimationBuilder drives the 200ms content crossfade, with offstage visibility derived from opacity and no manual completion flag; inactive views immediately lose input, focus, semantics and tickers. Reduced motion skips the transition.
 
 ## Acceptance and later-stage constraints
 
@@ -87,7 +87,7 @@ Implementation must support these existing assignment constraints:
 - No like counter → deliberate assignment deviation; do not restore it silently or claim full rubric compliance.
 - Best-effort votes can be lost or have uncertain outcomes → accept this product trade-off; handle failures safely and never claim confirmed delivery.
 - Prefetch cannot guarantee uninterrupted browsing during content outages → bounded loading and content-specific recovery remain necessary.
-- Optional source data can be absent → show Not provided rather than infer facts or introduce another content service.
+- Optional source data can be absent → show Not provided for key facts, omit unavailable ratings (and the entire care section if none remain) and absent Additional information entries, and never infer facts or introduce another content service.
 - Static Figma is not runtime evidence → later verify the specified behavior in the app; do not require Figma changes or working prototype links.
 
 ## Development sequence
@@ -174,16 +174,26 @@ Discovery-origin details retain the head image identity captured on entry. The q
 
 ## Remaining implementation decisions and checks
 
-No unresolved product choice blocks the baseline. Discovery query/state integration is implemented and tested; the standalone query proof is obsolete. Extend and verify that integration within the planned catalog and details features. The following work remains, without reopening settled decisions:
+No unresolved product choice blocks the baseline. Discovery query/state integration is implemented and tested; the standalone query proof is obsolete. Extend and verify that integration within the planned catalog and catalog-origin details features. The following work remains, without reopening settled decisions:
 
-- Extend the implemented session-owned query integration to future features as needed. Review navigation consumers when catalog/details are added; discovery callbacks, sharing, and session cancellation are covered by the current tests.
-- Reuse the centralized query policies when adding future endpoints. Discovery refill consumption and failure recovery are implemented; navigation across future pages still needs runtime checks.
+- Extend the implemented session-owned query integration to future features as needed. Review navigation consumers when the catalog is added; discovery callbacks, sharing, and session cancellation are covered by the current tests.
+- Reuse the centralized query policies when adding future endpoints. Discovery refill consumption and failure recovery are implemented; discovery-origin navigation is verified; catalog navigation still needs runtime checks.
 - Tune the initial discovery settings if actual-device evidence warrants it: batches of 10, refill at three remaining, and photograph-byte prefetch for the first three entries. Native platforms render prefetched bytes with Image.memory; web uses Flutter’s HTML NetworkImage strategy and image cache to display cross-origin photographs without CORS byte fetching. No explicit queue capacity is imposed.
-- Confirm available free-key API fields when implementing handwritten DTOs. Design sample Coat/History/flags are not guaranteed API data. Use Not provided for missing values, including unknown booleans; never manufacture source facts or add another service.
-- Complete responsive/accessibility verification across future catalog and details views, implement their contextual Navigator behavior, and verify delivery gates and release artifacts. Current Discover/Settings UI is accepted for this stage; its scrolling and tab-history behavior are implemented and tested. Full-application acceptance and delivery assets remain pending.
+- Preserve the verified optional breed schema when adding the catalog. Current live responses supply core facts, coat group/history and measurements, while ratings/flags can be absent. Use Not provided for missing key facts, omit unavailable ratings and empty care sections, and omit unavailable Additional information entries, including unknown booleans; never manufacture source facts or add another service.
+- Complete responsive/accessibility verification across the complete catalog/details flows, extend contextual Navigator behavior to catalog-origin details, and verify delivery gates and release artifacts. Current Discover/Settings UI is accepted for this stage; its scrolling and tab-history behavior are implemented and tested. Full-application acceptance and delivery assets remain pending.
 
 Do not treat OpenSpec artifact completeness as authorization to implement or archive the product change.
 
 ### Platform asset generation
 
 Use `icons_launcher` and `flutter_native_splash` as development dependencies, configured by the root YAML files and invoked through `tool/generate_branding.sh`. Packages own asset resizing and splash generation; the narrow compatibility patch preserves existing native system backgrounds, window policies and web metadata. Startup remains first-frame-driven, with no runtime hold. Linux desktop packaging and its icon, plus the web Apple touch icon, remain checked-in because the selected generators do not cover those existing outputs without changing packaging. See [branding sources](../../../assets/branding/README.md).
+
+### Discovery-origin detail implementation
+
+`ApplicationRouter` pushes a native MaterialPage for a captured encounter; the existing root shell, single root tab strip, retained views and PageStorage positions remain mounted below it. `ApplicationPage` shares header, full-width overlay, scroll frame and tab presentation between root and contextual routes. The detail route has its own contextual chrome and scroll position; it does not create another retained root stack. Selecting a root removes details and updates the existing tab history. Browser route state carries the image identity, associated breed DTOs and encounter number for same-session Back/Forward, not photograph bytes or vote history. Restoration after process restart is not required.
+
+The detail page owns composition; `BreedInformation` and `DetailPhotograph` remain in `app/pages/breed_details` for reuse by the future catalog context. The shared HTML photograph-provider helper lives in `app/widgets/web_photograph.dart` because Discovery and Details actually use it. The reusable native byte query lives in `api/images/photograph_query.dart`; Discovery retains its existing query facade and policies.
+
+`state/breeds.dart` owns the session lifetime of the breed query cache/transport. Cached Query holds results and coalesces in-flight requests; pages observe query state without copying it into Riverpod. Read-only requests may complete after route dismissal into their keyed cache, preserving available enrichment for re-entry. They cannot navigate or update the discovery queue; session disposal cancels transport. This uses the permitted package-owned lifecycle policy instead of per-widget cancellation/restart machinery. All endpoint attempts retain the shared six-second deadline. Details photograph display has a twelve-second deadline and independent same-URL retry, with no skip or voting action.
+
+The free API plan is retained. Expanded breed data unavailable to that plan is optional content, not a reason to upgrade or enable paid features.

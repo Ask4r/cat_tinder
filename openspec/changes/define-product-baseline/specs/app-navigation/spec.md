@@ -7,14 +7,15 @@ Keep discovery and learning reachable through a small navigation model with pred
 ## ADDED Requirements
 
 ### Requirement: Global primary destinations
-The application SHALL have Discover, Breeds and Settings tabs on every destination, including loading and error states. Selecting a tab SHALL open its root without stacking duplicate screens. Selecting the active tab at its root SHALL do nothing. Details SHALL highlight its originating tab.
+The application SHALL have Discover, Breeds and Settings tabs on root views, including their loading and error states. Selecting a tab SHALL open its root without stacking duplicate screens. Selecting the active tab at its root SHALL do nothing. Breed details SHALL omit the navigation tabs and retain visible Back to its origin.
 
-#### Scenario: Leave Details using tabs
-- **WHEN** the user selects a root tab while reading Details
-- **THEN** that tab's root opens and no nested copy is added
+#### Scenario: Read Details without root tabs
+- **WHEN** the user opens breed details
+- **THEN** no root tab strip or reserved tab-strip gap is shown
+- **AND** visible Back and platform/browser history preserve contextual return
 
 #### Scenario: Navigate during unavailable content
-- **WHEN** content is loading or has failed
+- **WHEN** root-view content is loading or has failed
 - **THEN** all root tabs remain available
 - **AND** selecting another tab does not imply its uncached content can load offline
 
@@ -38,7 +39,7 @@ Switching destinations or returning from background while the session remains al
 - **AND** returning resumes the appropriate retained state
 
 ### Requirement: Scenario-specific controls
-Voting SHALL be available only on a ready discovery card. Details entry SHALL be available from a ready discovery photograph/link or a loaded catalog row. Retry SHALL apply only to a failed content operation. Details SHALL NOT expose voting controls. No Likes collection, counter or account is included. Settings is limited to the specified appearance preference.
+Voting SHALL be available only on a ready discovery card. Details entry SHALL be available from a ready discovery photograph/link or a loaded catalog row. Retry SHALL apply only to a failed content operation. Details SHALL NOT expose voting controls. No Likes collection, counter or account is included. Settings is limited to the specified appearance and measurement-unit preferences.
 
 #### Scenario: Read without voting
 - **WHEN** the user browses the catalog or reads Details
@@ -84,3 +85,13 @@ The application SHALL expose Settings in its primary navigation with Light, Dark
 - **WHEN** the app restarts after a saved selection
 - **THEN** it restores the selection before first render
 - **AND** unavailable storage does not prevent launch or session-local selection
+
+### Requirement: Native text selection
+Read-only application text SHALL support native selection and copying, including headings, breed information, discovery labels, Settings explanations and status messages. Action labels and navigation controls SHALL retain their existing interactions. Selected text SHALL use the brand700 background and white foreground while retaining native selection, copying and platform menus. Intrinsically colored emoji may retain their colors. Selecting text SHALL NOT vote or navigate; photograph swipes and photograph/link details entry SHALL remain available.
+
+### Requirement: Measurement preference
+Settings SHALL offer Metric and Imperial using the existing tab controls. Metric is the initial preference. Selection SHALL apply immediately to breed measurements and persist across launches when local storage is available. Storage failure SHALL leave the session choice usable. Preference changes SHALL NOT alter discovery, voting or navigation history beyond normal navigation between views.
+
+#### Scenario: Restore measurement choice
+- **WHEN** the user selects Imperial and restarts the app with working local storage
+- **THEN** Imperial remains selected and Details prefers supplied imperial measurements

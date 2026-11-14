@@ -3,20 +3,19 @@ import 'package:flutter/material.dart';
 import '../pages/settings/settings_page.dart';
 import '../pages/discover/discover_page.dart';
 
-import 'package:cat_tinder/ui/theme.dart';
+import 'package:cat_tinder/state/discovery.dart';
 
-import 'application_header.dart';
-import 'application_layout.dart';
-
-import 'package:cat_tinder/ui/widgets/application/horizontal_tabs.dart';
+import 'application_page.dart';
 
 class ApplicationShell extends StatefulWidget {
   const ApplicationShell({
     super.key,
     required this.selected,
     required this.onSelected,
+    required this.onDetails,
   });
   final String selected;
+  final ValueChanged<Encounter> onDetails;
   final ValueChanged<String> onSelected;
 
   @override
@@ -29,77 +28,25 @@ class _ApplicationShellState extends State<ApplicationShell> {
   final _contentKey = GlobalKey();
 
   @override
-  Widget build(BuildContext context) {
-    final desktop =
-        MediaQuery.sizeOf(context).width >= ApplicationLayout.desktopBreakpoint;
-    return Scaffold(
-      backgroundColor: context.ui.colors.bgPrimary,
-      body: SafeArea(
-        child: Column(
-          children: [
-            const ApplicationHeader(),
-            Expanded(
-              child: Overlay.wrap(
-                child: SingleChildScrollView(
-                  key: PageStorageKey('application-scroll-${widget.selected}'),
-                  primary: false,
-                  padding: EdgeInsets.only(
-                    top: desktop ? context.ui.space(8) : context.ui.space(6),
-                    bottom: context.ui.space(12),
-                  ),
-                  child: ApplicationFrame(
-                    key: _contentKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        HorizontalTabs<String>(
-                          tooltipViewportPadding: EdgeInsets.all(
-                            ApplicationLayout.containerPadding(context),
-                          ),
-                          tooltipViewportMaxWidth: ApplicationLayout.maxWidth,
-                          value: widget.selected,
-                          items: const [
-                            TabItem(value: 'discover', label: 'Discover'),
-                            TabItem(
-                              value: 'breeds',
-                              label: 'Breeds',
-                              enabled: false,
-                              tooltip: 'Breed browsing is not available yet.',
-                              semanticIdentifier: 'breeds_tab',
-                            ),
-                            TabItem(
-                              value: 'settings',
-                              label: 'Settings',
-                              semanticIdentifier: 'settings_tab',
-                            ),
-                          ],
-                          onChanged: widget.onSelected,
-                        ),
-                        SizedBox(height: context.ui.space(6)),
-                        Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            _TabView(
-                              active: widget.selected == 'discover',
-                              child: const DiscoverPage(),
-                            ),
-                            _TabView(
-                              active: widget.selected == 'settings',
-                              child: const SettingsPage(),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
+  Widget build(BuildContext context) => ApplicationPage(
+    selected: widget.selected,
+    onSelected: widget.onSelected,
+    scrollKey: 'application-scroll-${widget.selected}',
+    contentKey: _contentKey,
+    child: Stack(
+      clipBehavior: Clip.none,
+      children: [
+        _TabView(
+          active: widget.selected == 'discover',
+          child: DiscoverPage(onDetails: widget.onDetails),
         ),
-      ),
-    );
-  }
+        _TabView(
+          active: widget.selected == 'settings',
+          child: const SettingsPage(),
+        ),
+      ],
+    ),
+  );
 }
 
 class _TabView extends StatelessWidget {

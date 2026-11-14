@@ -38,6 +38,7 @@ ThemeData appTheme({UiVariables variables = const UiVariables()}) {
       displayLarge: typography.display2xl,
     ),
     iconTheme: IconThemeData(color: colors.fgTertiary),
+    textSelectionTheme: TextSelectionThemeData(selectionColor: colors.brand700),
     colorScheme:
         ColorScheme.fromSeed(
           seedColor: colors.bgBrandSolid,

@@ -11,10 +11,12 @@ class DiscoveryStage extends StatelessWidget {
     super.key,
     required this.discovery,
     required this.actions,
+    required this.onDetails,
   });
 
   final DiscoveryState discovery;
   final Discovery actions;
+  final ValueChanged<Encounter> onDetails;
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +61,7 @@ class DiscoveryStage extends StatelessWidget {
               ? DiscoveryCard(
                   key: ValueKey(current.number),
                   encounter: current,
+                  onDetails: () => onDetails(current),
                   onDecision: (liked) => actions.decide(current.number, liked),
                   onRetry: () => actions.retryPhotograph(current.number),
                   onSkip: () => actions.skip(current.number),

@@ -1,6 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+
+import '../internal/selection_foreground.dart';
+
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../theme.dart';
@@ -100,14 +103,24 @@ class LoadingState extends StatelessWidget {
                   ),
                 ),
               if (text != null)
-                Text(
-                  text!,
-                  textAlign: TextAlign.center,
-                  style: (large ? variables.text.textLg : variables.text.textSm)
-                      .copyWith(
-                        color: variables.colors.textSecondary,
-                        fontWeight: FontWeight.w500,
+                DefaultSelectionStyle.merge(
+                  mouseCursor: SystemMouseCursors.wait,
+                  child: SelectionArea(
+                    child: SelectionForeground(
+                      child: Text(
+                        text!,
+                        textAlign: TextAlign.center,
+                        style:
+                            (large
+                                    ? variables.text.textLg
+                                    : variables.text.textSm)
+                                .copyWith(
+                                  color: variables.colors.textSecondary,
+                                  fontWeight: FontWeight.w500,
+                                ),
                       ),
+                    ),
+                  ),
                 ),
             ],
           ),

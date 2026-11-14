@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cat_tinder/ui/widgets/internal/selection_foreground.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cat_tinder/state/discovery.dart';
@@ -10,7 +11,8 @@ import 'discovery_stage.dart';
 import 'discovery_web_prefetcher.dart';
 
 class DiscoverPage extends ConsumerStatefulWidget {
-  const DiscoverPage({super.key});
+  const DiscoverPage({super.key, required this.onDetails});
+  final ValueChanged<Encounter> onDetails;
 
   @override
   ConsumerState<DiscoverPage> createState() => _DiscoverPageState();
@@ -32,13 +34,21 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
           supportingText: 'One cat at a time. Find your favourites.',
         ),
         SizedBox(height: context.ui.space(6)),
-        DiscoveryStage(discovery: discovery, actions: actions),
+        DiscoveryStage(
+          discovery: discovery,
+          actions: actions,
+          onDetails: widget.onDetails,
+        ),
         SizedBox(height: context.ui.space(6)),
-        Text(
-          'Swipe left to dislike · Swipe right to like',
-          textAlign: TextAlign.center,
-          style: context.ui.text.textSm.copyWith(
-            color: context.ui.colors.textTertiary,
+        SelectionArea(
+          child: SelectionForeground(
+            child: Text(
+              'Swipe left to dislike · Swipe right to like',
+              textAlign: TextAlign.center,
+              style: context.ui.text.textSm.copyWith(
+                color: context.ui.colors.textTertiary,
+              ),
+            ),
           ),
         ),
       ],

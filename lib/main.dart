@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cat_tinder/state/appearance.dart';
+import 'package:cat_tinder/state/measurement_units.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cat_tinder/app/layouts/application_router.dart';
@@ -16,19 +17,21 @@ Future<void> main() async {
   try {
     preferences = await SharedPreferencesWithCache.create(
       cacheOptions: const SharedPreferencesWithCacheOptions(
-        allowList: {AppearancePreferences.storageKey},
+        allowList: {
+          AppearancePreferences.storageKey,
+          MeasurementPreferences.storageKey,
+        },
       ),
     );
   } catch (error, stack) {
-    log(
-      'Could not restore appearance preference',
-      error: error,
-      stackTrace: stack,
-    );
+    log('Could not restore preferences', error: error, stackTrace: stack);
   }
   runApp(
     ProviderScope(
       overrides: [
+        measurementUnitsProvider.overrideWith(
+          () => MeasurementPreferences(preferences: preferences),
+        ),
         appearanceProvider.overrideWith(
           () => AppearancePreferences(preferences: preferences),
         ),

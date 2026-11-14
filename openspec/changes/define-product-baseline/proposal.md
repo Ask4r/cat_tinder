@@ -2,7 +2,7 @@
 
 ## Why
 
-Record the agreed product behavior before implementation so the assignment, Figma references, and evolving conversation have one reviewable baseline. The baseline began as planning only. Discovery, Settings appearance selection and retained root-tab navigation have since been explicitly authorized and implemented; details, catalog and delivery remain planned. See tasks.md and discovery-implementation.md for scope and verification.
+Record the agreed product behavior before implementation so the assignment, Figma references, and evolving conversation have one reviewable baseline. The baseline began as planning only. Discovery, Settings appearance selection and retained root-tab navigation have since been explicitly authorized and implemented; discovery-origin details and measurement preferences are implemented; catalog and delivery remain planned. See tasks.md and discovery-implementation.md for scope and verification.
 
 ## What Changes
 
@@ -28,7 +28,7 @@ None. The main OpenSpec capability inventory is empty.
 
 ## Impact
 
-The specifications record the current agreed scope; editing them does not itself authorize new feature implementation. Subsequent implementation authorizations and verification are recorded in discovery-implementation.md. The intended application uses TheCatAPI image search, breeds, and votes; free API-key availability is assumed. No custom backend, account/login, saved collection, user identity system, preferences beyond appearance, or persistent vote queue is required.
+The specifications record the current agreed scope; editing them does not itself authorize new feature implementation. Subsequent implementation authorizations and verification are recorded in discovery-implementation.md. The intended application uses TheCatAPI image search, breeds, and votes; free API-key availability is assumed. No custom backend, account/login, saved collection, user identity system, preferences beyond appearance and measurement units, or persistent vote queue is required.
 
 The assignment requires a visible increasing like counter and `like_counter` semantics. The user's final decision excludes counting entirely: this is an intentional coursework deviation, not a claim of full assignment compliance. It remains an external grading risk, not an unresolved product choice.
 

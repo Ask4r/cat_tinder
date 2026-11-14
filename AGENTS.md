@@ -11,7 +11,7 @@ These instructions apply to this Flutter project. Work within the requested scop
 - [UI guide](lib/ui/README.md): component recipes and accepted interaction behavior, when changing presentation.
 - Relevant capability specs under `openspec/changes/define-product-baseline/specs/` and the latest sections of [implementation evidence](openspec/changes/define-product-baseline/discovery-implementation.md).
 
-Earlier evidence entries describe historical stages, not necessarily current behavior. Do not treat old test counts or platform limitations as current verification. Discovery, Settings appearance and retained root-tab navigation are implemented; consult the plan for remaining catalog/details work.
+Earlier evidence entries describe historical stages, not necessarily current behavior. Do not treat old test counts or platform limitations as current verification. Discovery, discovery-origin details, Settings appearance and retained root-tab navigation are implemented; consult the plan for remaining catalog and catalog-origin details work.
 
 ## Ownership and structure
 

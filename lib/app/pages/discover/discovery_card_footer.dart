@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:cat_tinder/ui/widgets/internal/selection_foreground.dart';
 
 import 'package:cat_tinder/ui/theme.dart';
 import 'package:cat_tinder/ui/widgets/base/app_button.dart';
-import 'package:cat_tinder/ui/widgets/base/app_tooltip.dart';
 
 import '../../layouts/application_layout.dart';
 
@@ -12,11 +12,13 @@ class DiscoveryCardFooter extends StatelessWidget {
     required this.breedName,
     required this.enabled,
     required this.onDecision,
+    required this.onDetails,
   });
 
   final String breedName;
   final bool enabled;
   final ValueChanged<bool> onDecision;
+  final VoidCallback onDetails;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -30,28 +32,25 @@ class DiscoveryCardFooter extends StatelessWidget {
       children: [
         Semantics(
           identifier: 'cat_breed_name',
-          child: Text(
-            breedName,
-            style: context.ui.text.displayXs.copyWith(
-              fontWeight: FontWeight.w600,
+          child: SelectionArea(
+            child: SelectionForeground(
+              child: Text(
+                breedName,
+                style: context.ui.text.displayXs.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
           ),
         ),
         SizedBox(height: context.ui.space(1)),
         Align(
           alignment: Alignment.centerLeft,
-          child: AppTooltip(
-            message: 'Breed details are not available yet.',
-            viewportPadding: EdgeInsets.all(
-              ApplicationLayout.containerPadding(context),
-            ),
-            viewportMaxWidth: ApplicationLayout.maxWidth,
-            child: AppButton(
-              hierarchy: AppButtonHierarchy.linkColor,
-              size: AppButtonSize.sm,
-              onPressed: null,
-              label: 'View breed details',
-            ),
+          child: AppButton(
+            hierarchy: AppButtonHierarchy.linkColor,
+            size: AppButtonSize.sm,
+            onPressed: enabled ? onDetails : null,
+            label: 'View breed details',
           ),
         ),
         SizedBox(height: context.ui.space(5)),

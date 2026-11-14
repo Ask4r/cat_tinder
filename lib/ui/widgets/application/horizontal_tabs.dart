@@ -27,6 +27,7 @@ class HorizontalTabs<T> extends StatelessWidget {
     this.style = HorizontalTabsStyle.underline,
     this.size = TabSize.sm,
     this.fullWidth = false,
+    this.fillAnimationBuilder,
     this.breakpoint = TabsBreakpoint.desktop,
     this.tooltipViewportPadding = EdgeInsets.zero,
     this.tooltipViewportMaxWidth = double.infinity,
@@ -38,6 +39,9 @@ class HorizontalTabs<T> extends StatelessWidget {
   final HorizontalTabsStyle style;
   final TabSize size;
   final bool fullWidth;
+
+  /// Optional caller-owned fill interpolation, forwarded to desktop tabs.
+  final TabFillAnimationBuilder? fillAnimationBuilder;
   final TabsBreakpoint breakpoint;
   final EdgeInsets tooltipViewportPadding;
   final double tooltipViewportMaxWidth;
@@ -99,6 +103,7 @@ class HorizontalTabs<T> extends StatelessWidget {
                 label: item.label,
                 selected: item.value == value,
                 style: buttonStyle,
+                fillAnimationBuilder: fillAnimationBuilder,
                 size: size,
                 leading: item.leading,
                 badge: item.badge,

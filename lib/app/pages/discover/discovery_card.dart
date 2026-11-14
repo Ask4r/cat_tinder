@@ -17,6 +17,7 @@ class DiscoveryCard extends StatefulWidget {
     required this.onSkip,
     required this.onDecodeFailure,
     required this.onReady,
+    required this.onDetails,
   });
   final Encounter encounter;
   final ValueChanged<bool> onDecision;
@@ -24,6 +25,7 @@ class DiscoveryCard extends StatefulWidget {
   final VoidCallback onSkip;
   final VoidCallback onDecodeFailure;
   final VoidCallback onReady;
+  final VoidCallback onDetails;
 
   @override
   State<DiscoveryCard> createState() => _DiscoveryCardState();
@@ -173,17 +175,26 @@ class _DiscoveryCardState extends State<DiscoveryCard>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  DiscoveryPhotograph(
-                    encounter: encounter,
-                    onReady: _photographReady,
-                    onDecodeFailure: widget.onDecodeFailure,
-                    onRetry: widget.onRetry,
-                    onSkip: widget.onSkip,
+                  GestureDetector(
+                    onTap: enabled ? widget.onDetails : null,
+                    child: MouseRegion(
+                      cursor: enabled
+                          ? SystemMouseCursors.click
+                          : MouseCursor.defer,
+                      child: DiscoveryPhotograph(
+                        encounter: encounter,
+                        onReady: _photographReady,
+                        onDecodeFailure: widget.onDecodeFailure,
+                        onRetry: widget.onRetry,
+                        onSkip: widget.onSkip,
+                      ),
+                    ),
                   ),
                   DiscoveryCardFooter(
                     breedName: encounter.image.breeds.first.name,
                     enabled: enabled,
                     onDecision: _decide,
+                    onDetails: widget.onDetails,
                   ),
                 ],
               ),

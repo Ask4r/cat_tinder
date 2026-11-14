@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../internal/selection_foreground.dart';
+
 import '../../theme.dart';
 
 /// Figma's Simple page header. Desktop and mobile share the same recipe.
@@ -18,16 +20,25 @@ class PageHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final v = context.ui;
-    final text = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: v.space(.5),
-      children: [
-        Text(title, style: v.text.textXl.copyWith(fontWeight: FontWeight.w600)),
-        Text(
-          supportingText,
-          style: v.text.textMd.copyWith(color: v.colors.textTertiary),
-        ),
-      ],
+    final text = SelectionArea(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: v.space(.5),
+        children: [
+          SelectionForeground(
+            child: Text(
+              title,
+              style: v.text.textXl.copyWith(fontWeight: FontWeight.w600),
+            ),
+          ),
+          SelectionForeground(
+            child: Text(
+              supportingText,
+              style: v.text.textMd.copyWith(color: v.colors.textTertiary),
+            ),
+          ),
+        ],
+      ),
     );
     if (actions.isEmpty) return text;
     return Row(

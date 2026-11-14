@@ -1,6 +1,6 @@
 # Feature-focused development plan
 
-Implement these feature slices in order. The user authorized slice 1, now implemented; Settings appearance selection and retained root-tab navigation were also explicitly authorized and are implemented. The remaining slices record future work and require further authorization. All unchecked items are pending. The discovery slice is implemented; verification and remaining environment limits are recorded in [discovery-implementation.md](discovery-implementation.md). The product baseline, selected structure/toolchain, and review gates have been documented. The current Widgetbook scope is complete; the next planned feature is discovery-origin details (slice 2).
+Implement these feature slices in order. The user authorized slices 1 and 2, now implemented; Settings appearance selection and retained root-tab navigation were also explicitly authorized and are implemented. The remaining slices record future work and require further authorization. All unchecked items are pending. The discovery slice is implemented; verification and remaining environment limits are recorded in [discovery-implementation.md](discovery-implementation.md). The product baseline, selected structure/toolchain, and review gates have been documented. The current Widgetbook scope is complete; discovery-origin details (slice 2) are implemented and the next planned feature is the breed catalog (slice 3).
 
 Navigation, recovery, dependency choices, and relevant validation belong within each feature. They are not separate setup stages. Discovery query integration is implemented; extend it within the remaining feature slices without a standalone query proof. Apply [structure-gates.md](structure-gates.md) through review only, without automated structure/architecture linters or validators. Use standard Flutter checks and record applicable acceptance evidence throughout, rather than adding validation as a separate step after every task.
 
@@ -20,9 +20,10 @@ This milestone does not require standalone stories or screenshots for every widg
 
 ## 2. Discovery-origin details
 
-- [ ] 2.1 Open full breed information from the ready card photograph or link, preserving the exact discovery image and selected breed without consuming the queue head.
-- [ ] 2.2 Build reusable detail-content widgets with available fuller information, truthful missing-data presentation, and partial-content/image recovery. Confirm handwritten DTO fields against actual API data; never invent missing facts or treat unknown flags as No.
-- [ ] 2.3 Return to the same undecided discovery card through visible or platform Back, with the Discover context retained and no vote or automatic advancement.
+- [x] 2.1 Open full breed information from the ready card photograph or link, preserving the exact discovery image and selected breed without consuming the queue head.
+- [x] 2.2 Build reusable detail-content widgets with available fuller information, truthful missing-data presentation, and partial-content/image recovery. Confirm handwritten DTO fields against actual API data; never invent missing facts or treat unknown flags as No.
+- [x] 2.3 Return to the same undecided discovery card through visible or platform Back, with the Discover context retained and no vote or automatic advancement.
+- [x] 2.4 Match the current temperament summary/personality formatting, omit unavailable Additional information entries, and support persisted Metric/Imperial measurement preference with source-unit fallback.
 
 Acceptance follows [breed-information](specs/breed-information/spec.md), [app-navigation](specs/app-navigation/spec.md), and scoped recovery requirements. Separate contextual pages are permitted; sharing the full detail UI does not require one page class or route.
 
@@ -30,9 +31,9 @@ Acceptance follows [breed-information](specs/breed-information/spec.md), [app-na
 
 - [ ] 3.1 Display the complete alphabetical breed catalog with its loading/recovery states and open the selected breed from its row.
 - [ ] 3.2 Reuse the full detail-content widgets with the selected breed and its representative photograph, allowing readable information when no photograph is available. Preserve catalog position on return and leave discovery unaffected.
-- [ ] 3.3 Integrate the Breeds root and both detail contexts with the existing Discover/Breeds/Settings shell and tab history, including loading and error states. Preserve discovery/catalog state, highlight the originating tab in details, and implement contextual Back without duplicate stacks or late-result navigation.
+- [ ] 3.3 Integrate the Breeds root and both detail contexts with the existing Discover/Breeds/Settings shell and tab history, including loading and error states. Preserve discovery/catalog state, keep detail pages free of root tabs, and implement contextual Back without duplicate stacks or late-result navigation.
 
-Root-tab switching, browser Back/Forward and platform Back between the implemented Discover and Settings roots are complete. Task 3.3 covers their extension to Breeds and the still-pending contextual details navigation; it does not require reimplementing the existing root-history mechanism.
+Root-tab switching, browser Back/Forward and platform Back between the implemented Discover and Settings roots are complete. Discovery-origin contextual navigation is also implemented. Task 3.3 covers extension to Breeds and catalog-origin details; it does not require reimplementing the existing root-history mechanism.
 
 Acceptance follows the catalog, contextual navigation, and session-continuity scenarios. All journeys remain available without swipes; global navigation is part of the completed features, not deferred to release polish.
 

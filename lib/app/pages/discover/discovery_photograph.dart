@@ -7,7 +7,7 @@ import 'package:cat_tinder/state/discovery.dart';
 
 import '../../layouts/application_layout.dart';
 import 'discovery_status.dart';
-import 'web_photograph.dart';
+import '../../widgets/web_photograph.dart';
 
 /// Owns photograph rendering and readiness for one discovery encounter.
 class DiscoveryPhotograph extends StatefulWidget {

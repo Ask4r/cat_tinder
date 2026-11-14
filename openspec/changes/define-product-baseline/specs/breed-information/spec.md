@@ -37,7 +37,7 @@ Details SHALL share the full breed-information UI across entry contexts; separat
 #### Scenario: Shared content across page contexts
 - **WHEN** details are entered from Discover or the breed catalog
 - **THEN** the same full information hierarchy is available with context-specific data
-- **AND** the originating tab is highlighted and Back returns to that origin
+- **AND** navigation tabs are omitted and Back returns to the originating view
 
 #### Scenario: Catalog entry without a photograph
 - **WHEN** the selected catalog breed has no available representative photograph
@@ -49,12 +49,34 @@ Details SHALL present the description and four key fact positions: origin, life 
 #### Scenario: Supplied breed information
 - **WHEN** relevant information is supplied by the source
 - **THEN** Details exposes it without a separate brief-to-full-details navigation step
-- **AND** shortened temperament in key facts does not remove the full supplied value below
+- **AND** key-fact temperament shows only the first two nonempty comma-separated traits, with sentence casing (first capitalized, second lowercase), while Personality retains all supplied traits separated by ` · `
 
 ### Requirement: Truthful unavailable information
-Missing facts SHALL appear as Not provided. The app SHALL NOT infer coat, invent history, replace missing ratings with zero, or replace unknown booleans with No. Ratings SHALL include numerical values and understandable direction; values and units SHALL follow the source.
+Missing key facts, description and history SHALL appear as Not provided. Care and companionship SHALL show only supplied valid ratings, retaining their order and numerical 1–5 scale. Missing or invalid ratings SHALL be omitted. When no valid ratings remain, the complete section, including its heading, scale explanation and divider, SHALL be omitted. Missing Additional information entries SHALL be omitted, including unknown flags; supplied false flags SHALL remain No. If no additional entries are available, the section and its divider SHALL be omitted. The app SHALL NOT infer coat, invent history, replace missing ratings with zero, or replace unknown booleans with No. Ratings SHALL include numerical values and understandable direction; values and units SHALL follow the source.
 
 #### Scenario: Partial source record
 - **WHEN** optional facts or ratings are absent or invalid
 - **THEN** available information remains usable and unavailable fields are explicitly distinguished from negative or zero values
 - **AND** unknown additional API fields do not break Details
+
+#### Scenario: Partial care ratings
+- **WHEN** only some valid ratings are supplied
+- **THEN** Care and companionship shows only those ratings, with no missing-value rows
+
+#### Scenario: No care ratings
+- **WHEN** no valid ratings are supplied
+- **THEN** Care and companionship is absent without an empty gap or redundant divider
+- **AND** other available breed information remains visible
+
+The application SHALL retain the free API plan. Missing expanded breed data SHALL NOT trigger a paid upgrade, feature activation, fabricated data or another data source.
+
+### Requirement: Preferred measurement units
+Details SHALL use the persisted Metric/Imperial preference for weight and height. Metric is the initial preference. When both source values exist, only the preferred value and its unit SHALL be shown. When only one exists, that value and its source unit SHALL be shown regardless of preference. When neither exists, the measurement SHALL be omitted. The app SHALL NOT derive or convert missing measurements.
+
+#### Scenario: Partial measurement availability
+- **WHEN** Imperial is selected and the source supplies both weight units but only metric height
+- **THEN** Details shows imperial weight and metric height
+- **AND** changing the preference updates displayed values without refetching breed data or changing the discovery encounter
+
+### Requirement: Loading-to-content transition
+Before the initial breed-detail query has usable data, the information column SHALL show the existing loading component. On completion, it SHALL crossfade to loaded information over 200ms using ease-in-out timing; reduced-motion mode SHALL switch immediately. The captured photograph and Back control SHALL remain outside this transition. Query failure SHALL reveal available seed facts with Retry. Existing loaded data SHALL remain visible during refresh and after refresh failure. Outgoing transition content SHALL not receive pointer input, focus or expose duplicate semantics.

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cat_tinder/ui/widgets/internal/selection_foreground.dart';
 
 import 'package:cat_tinder/ui/theme.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -36,10 +37,14 @@ class ApplicationHeader extends StatelessWidget {
               ),
               SizedBox(width: context.ui.space(2)),
               Expanded(
-                child: Text(
-                  'Cat tinder',
-                  style: context.ui.text.textXl.copyWith(
-                    fontWeight: FontWeight.w600,
+                child: SelectionArea(
+                  child: SelectionForeground(
+                    child: Text(
+                      'Cat tinder',
+                      style: context.ui.text.textXl.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ),
               ),

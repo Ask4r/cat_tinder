@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../internal/selection_foreground.dart';
+
 import '../../theme.dart';
 import '../assets/featured_icon.dart';
 
@@ -37,29 +39,36 @@ class EmptyState extends StatelessWidget {
         SizedBox(height: variables.space(compact ? 4 : 5)),
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 352),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            spacing: variables.space(compact ? 1 : 2),
-            children: [
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style:
-                    (large
-                            ? variables.text.textXl
-                            : compact
-                            ? variables.text.textMd
-                            : variables.text.textLg)
-                        .copyWith(fontWeight: FontWeight.w600),
-              ),
-              Text(
-                message,
-                textAlign: TextAlign.center,
-                style: (large ? variables.text.textMd : variables.text.textSm)
-                    .copyWith(color: variables.colors.textTertiary),
-              ),
-            ],
+          child: SelectionArea(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              spacing: variables.space(compact ? 1 : 2),
+              children: [
+                SelectionForeground(
+                  child: Text(
+                    title,
+                    textAlign: TextAlign.center,
+                    style:
+                        (large
+                                ? variables.text.textXl
+                                : compact
+                                ? variables.text.textMd
+                                : variables.text.textLg)
+                            .copyWith(fontWeight: FontWeight.w600),
+                  ),
+                ),
+                SelectionForeground(
+                  child: Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    style:
+                        (large ? variables.text.textMd : variables.text.textSm)
+                            .copyWith(color: variables.colors.textTertiary),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         if (actions.isNotEmpty) ...[
