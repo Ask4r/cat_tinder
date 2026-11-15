@@ -19,8 +19,9 @@ abstract final class ApplicationLayout {
 
 /// The desktop frame includes its 32px gutters in the 1280px maximum.
 class ApplicationFrame extends StatelessWidget {
-  const ApplicationFrame({super.key, required this.child});
+  const ApplicationFrame({super.key, required this.child, this.padding});
   final Widget child;
+  final EdgeInsetsGeometry? padding;
 
   @override
   Widget build(BuildContext context) => Center(
@@ -29,9 +30,11 @@ class ApplicationFrame extends StatelessWidget {
       child: SizedBox(
         width: double.infinity,
         child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: ApplicationLayout.containerPadding(context),
-          ),
+          padding:
+              padding ??
+              EdgeInsets.symmetric(
+                horizontal: ApplicationLayout.containerPadding(context),
+              ),
           child: child,
         ),
       ),

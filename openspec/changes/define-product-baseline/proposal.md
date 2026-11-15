@@ -10,7 +10,7 @@ Record the agreed product behavior before implementation so the assignment, Figm
 - Define immediate discovery progression with independent positive/negative API vote submission.
 - Define first-listed breed selection only where an image needs one breed identity; retain other associations.
 - Define recoverable content failures and session continuity without making vote delivery block discovery.
-- Explicitly exclude like counting in every form, superseding all earlier image-level, breed-level, user-level, and session-counter proposals.
+- Count all accepted Like votes in the current app session and display the total in every application header, superseding the earlier counter exclusion. Exclude per-image, breed, account and global totals.
 - Record product acceptance checks, the selected project structure and toolchain, and remaining integration/release obligations.
 
 ## Capabilities
@@ -30,7 +30,7 @@ None. The main OpenSpec capability inventory is empty.
 
 The specifications record the current agreed scope; editing them does not itself authorize new feature implementation. Subsequent implementation authorizations and verification are recorded in discovery-implementation.md. The intended application uses TheCatAPI image search, breeds, and votes; free API-key availability is assumed. No custom backend, account/login, saved collection, user identity system, preferences beyond appearance and measurement units, or persistent vote queue is required.
 
-The assignment requires a visible increasing like counter and `like_counter` semantics. The user's final decision excludes counting entirely: this is an intentional coursework deviation, not a claim of full assignment compliance. It remains an external grading risk, not an unresolved product choice.
+The clarified assignment counter means accepted positive votes for the current session. It is displayed in the restored Figma app header with `like_counter` semantics. This resolves the earlier intentional counter omission; release and remaining acceptance obligations are still pending.
 
 References:
 - [Assignment](https://georgfed.github.io/hse-flutter-course/assignments/hw1.html)

@@ -32,7 +32,7 @@ The `widgets` directory is grouped into `base` (AppButton and AppTooltip), `appl
 
 ## Preserve product contracts
 
-- No like counters, discovery/vote history, or image-ID deduplication. Repeated images are separate encounters; tab-navigation history is supported.
+- Count accepted positive votes once per encounter in memory for the current session, regardless of submission success. Reset on a fresh session; preserve across navigation/recovery. No per-image/breed/global totals, discovery/vote history, or image-ID deduplication. Repeated images are separate encounters; tab-navigation history is supported.
 - The discovery queue determines the current image. Refill appends each execution once; advancing removes the head. Capture the decided encounter before sending its vote. Vote failure must not block discovery or trigger content recovery/retry.
 - Skip malformed individual records while retaining usable records in order. Invalid response structure or no usable records enters recovery. Where a single breed is required, use the first listed breed; do not select a later breed to repair an invalid first one.
 - Keep refill failures unobtrusive while queued content remains. Photograph retry reloads the same image; skip does not vote. Retrieved bytes and a displayed, decoded photograph are distinct readiness conditions.

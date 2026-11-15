@@ -4,7 +4,7 @@ A Flutter application under development for discovering cat images, sending Like
 
 ## Current status
 
-The first development slice implements discovery: a prefetched image queue, Like/Dislike buttons and swipes, independent vote submission, and content/image recovery. Settings supports persisted Light/Dark/System appearance and Metric/Imperial measurements; root tabs retain views and scroll positions, crossfade, and participate in browser/platform history. Ready photographs and View breed details open full discovery-origin information with the captured image. Back restores the same undecided card. Breeds shows the alphabetical catalog in six-card pages, with independent photograph recovery and shared catalog-origin details. Returning restores the selected catalog page and scroll position. No counters are included.
+The first development slice implements discovery: a prefetched image queue, Like/Dislike buttons and swipes, independent vote submission, and content/image recovery. Settings supports persisted Light/Dark/System appearance and Metric/Imperial measurements; root tabs retain views and scroll positions, crossfade, and participate in browser/platform history. Ready photographs and View breed details open full discovery-origin information with the captured image. Back restores the same undecided card. Breeds shows the alphabetical catalog in six-card pages, with independent photograph recovery and shared catalog-origin details. Returning restores the selected catalog page and scroll position. The app header shows accepted Like votes for the current session.
 
 The current [Widgetbook scope](widgetbook/README.md) is complete, with selected component sheets, playgrounds and screenshot tests. Discovery-origin details, the breed catalog and catalog-origin details are implemented. Application-wide usability is the next planned slice; full-application acceptance and delivery remain pending.
 
@@ -14,7 +14,7 @@ See [implementation decisions and verification evidence](openspec/changes/define
 
 ## Specifications and decisions
 
-- [Scope and assignment deviation](openspec/changes/define-product-baseline/proposal.md)
+- [Scope and assignment decisions](openspec/changes/define-product-baseline/proposal.md)
 - [User flows, ownership, structure, toolchain, and remaining decisions](openspec/changes/define-product-baseline/design.md)
 - [Discovery and voting](openspec/changes/define-product-baseline/specs/cat-discovery/spec.md)
 - [Breed information](openspec/changes/define-product-baseline/specs/breed-information/spec.md)
@@ -25,7 +25,7 @@ See [implementation decisions and verification evidence](openspec/changes/define
 
 The selected stack is Flutter, Cached Query for remote query lifecycle, Riverpod for application state, Dio for HTTP, and Navigator for navigation. There is no DI layer. The selected dependencies are resolved in pubspec.lock.
 
-Like counting is deliberately excluded in every form despite the assignment's counter requirement. Voting still proceeds independently of immediate discovery advancement. This is a known coursework deviation.
+The header counter starts at zero for each app session and increments once per accepted Like button/swipe action. It survives tab changes, details and recovery, resets on a fresh launch/browser reload, and does not wait for the API vote response. Dislike, skip, retry and duplicate activation of an already-decided encounter do not change it. No account, vote-history retrieval or persistent counter is used.
 
 ## References
 

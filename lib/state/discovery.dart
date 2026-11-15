@@ -33,11 +33,13 @@ class DiscoveryState {
     List<Encounter> queue = const [],
     this.refilling = false,
     this.photographRecovery = 0,
+    this.sessionLikes = 0,
     this.error,
   }) : queue = List.unmodifiable(queue);
   final List<Encounter> queue;
   final bool refilling;
   final int photographRecovery;
+  final int sessionLikes;
   final String? error;
   Encounter? get current => queue.isEmpty ? null : queue.first;
 }
@@ -77,6 +79,7 @@ class Discovery extends Notifier<DiscoveryState> {
       queue: state.queue,
       refilling: true,
       photographRecovery: _photographRecovery,
+      sessionLikes: state.sessionLikes,
     );
     // Refill is an explicit new random batch, never a cached-result replay.
     await _images.refill.refetch();
@@ -85,6 +88,7 @@ class Discovery extends Notifier<DiscoveryState> {
       queue: state.queue,
       error: state.error,
       photographRecovery: _photographRecovery,
+      sessionLikes: state.sessionLikes,
     );
     if (state.queue.length <= 3 && state.error == null) {
       scheduleMicrotask(refill);
@@ -95,6 +99,7 @@ class Discovery extends Notifier<DiscoveryState> {
     if (!_alive) return;
     state = DiscoveryState(
       photographRecovery: _photographRecovery,
+      sessionLikes: state.sessionLikes,
       queue: [
         ...state.queue,
         ...images.map((image) => Encounter(_sequence++, image)),
@@ -108,6 +113,7 @@ class Discovery extends Notifier<DiscoveryState> {
     if (_alive) {
       state = DiscoveryState(
         photographRecovery: _photographRecovery,
+        sessionLikes: state.sessionLikes,
         queue: state.queue,
         refilling: true,
         error: contentError(error),
@@ -157,6 +163,7 @@ class Discovery extends Notifier<DiscoveryState> {
   }) {
     state = DiscoveryState(
       photographRecovery: _photographRecovery,
+      sessionLikes: state.sessionLikes,
       queue: state.queue
           .map(
             (entry) => entry.number == number
@@ -206,6 +213,7 @@ class Discovery extends Notifier<DiscoveryState> {
     _photographRecovery++;
     state = DiscoveryState(
       photographRecovery: _photographRecovery,
+      sessionLikes: state.sessionLikes,
       queue: [
         for (final entry in state.queue)
           entry.photoFailed ? Encounter(entry.number, entry.image) : entry,
@@ -230,7 +238,7 @@ class Discovery extends Notifier<DiscoveryState> {
         current.photoFailed) {
       return;
     }
-    _advance();
+    _advance(liked: liked);
     unawaited(_votes.mutate(Vote(current.image.id, liked)));
   }
 
@@ -240,10 +248,11 @@ class Discovery extends Notifier<DiscoveryState> {
     }
   }
 
-  void _advance() {
+  void _advance({bool liked = false}) {
     _retryingPhotograph = null;
     state = DiscoveryState(
       photographRecovery: _photographRecovery,
+      sessionLikes: state.sessionLikes + (liked ? 1 : 0),
       queue: state.queue.skip(1).toList(),
       refilling: state.refilling,
       error: state.error,

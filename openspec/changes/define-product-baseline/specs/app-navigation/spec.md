@@ -39,7 +39,7 @@ Switching destinations or returning from background while the session remains al
 - **AND** returning resumes the appropriate retained state
 
 ### Requirement: Scenario-specific controls
-Voting SHALL be available only on a ready discovery card. Details entry SHALL be available from a ready discovery photograph/link or a loaded catalog row. Retry SHALL apply only to a failed content operation. Details SHALL NOT expose voting controls. No Likes collection, counter or account is included. Settings is limited to the specified appearance and measurement-unit preferences.
+Voting SHALL be available only on a ready discovery card. Details entry SHALL be available from a ready discovery photograph/link or a loaded catalog row. Retry SHALL apply only to a failed content operation. Details SHALL NOT expose voting controls. No Likes collection or account is included. Every application header shows the current session likes total, including details and recovery views. Settings is limited to the specified appearance and measurement-unit preferences.
 
 #### Scenario: Read without voting
 - **WHEN** the user browses the catalog or reads Details
@@ -62,7 +62,7 @@ Page titles and section headings SHALL expose native heading semantics. Loading 
 - **THEN** both voting decisions, details, catalog, return, and recovery journeys are available
 
 ### Requirement: Evaluation identifiers
-The relevant UI elements SHALL expose the assignment identifiers cat_card, cat_breed_name, like_button, dislike_button, breeds_tab, and retry_button through Semantics. No like_counter identifier SHALL be added because counting is explicitly excluded.
+The relevant UI elements SHALL expose the assignment identifiers cat_card, cat_breed_name, like_button, dislike_button, like_counter, breeds_tab, and retry_button through Semantics. The counter SHALL expose its current value and session meaning as a single non-interactive semantic label; changes SHALL use native polite live semantics.
 
 #### Scenario: Inspect controls
 - **WHEN** the corresponding content or recovery control is displayed

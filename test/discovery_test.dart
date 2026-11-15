@@ -35,6 +35,7 @@ void main() {
   test(
     'preloads front, appends once, and never forwards API key to photographs',
     () async {
+      expect(state().sessionLikes, 0);
       await settleUntil(
         () =>
             state().queue.take(3).length == 3 &&
@@ -71,6 +72,7 @@ void main() {
     actions.decide(head.number, true);
     actions.decide(head.number, false);
     expect(state().queue.length, 5);
+    expect(state().sessionLikes, 1);
     expect(state().current!.number, isNot(head.number));
     await settleUntil(() => transport.votes.isNotEmpty);
     expect(transport.votes, [
@@ -82,6 +84,7 @@ void main() {
     await pumpEventQueue();
     expect(state().error, isNull);
     expect(transport.votes.length, 1);
+    expect(state().sessionLikes, 1);
   });
 
   test('refill failure retains cards, exhaustion exposes error, retry does not replay votes', () async {
@@ -132,6 +135,7 @@ void main() {
       actions.skip(first.number);
       expect(state().current!.number, isNot(first.number));
       expect(transport.votes, isEmpty);
+      expect(state().sessionLikes, 0);
     },
   );
 
@@ -152,10 +156,16 @@ void main() {
       expect(state().queue.map((e) => e.number).toSet().length, 6);
       await settleUntil(() => state().current?.bytes != null);
       actions.decide(state().current!.number, false);
+      expect(state().sessionLikes, 0);
       await settleUntil(() => state().current?.bytes != null);
       actions.decide(state().current!.number, true);
       await settleUntil(() => transport.votes.length == 2);
       expect(transport.votes.map((v) => v['value']), [-1, 1]);
+      expect(state().sessionLikes, 1);
+      await settleUntil(() => state().current?.bytes != null);
+      actions.decide(state().current!.number, true);
+      await settleUntil(() => transport.votes.length == 3);
+      expect(state().sessionLikes, 2);
     },
   );
 

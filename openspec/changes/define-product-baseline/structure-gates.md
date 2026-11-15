@@ -89,7 +89,7 @@ Repeated configuration is acceptable when centralized and mechanical. Cancellati
 
 ### G8 — Structural changes preserve product contracts
 
-**Pass:** Responsibility moves preserve same-image discovery details, full shared breed information, contextual navigation, nonblocking votes, queue continuity/recovery, and the deliberate absence of counters and discovery/vote history. Tab-navigation history is explicitly supported. No architectural convenience introduces an excluded feature or silently changes an accepted flow.
+**Pass:** Responsibility moves preserve same-image discovery details, full shared breed information, contextual navigation, nonblocking votes, queue continuity/recovery, and the session likes aggregate and the deliberate absence of discovery/vote history. Tab-navigation history is explicitly supported. No architectural convenience introduces an excluded feature or silently changes an accepted flow.
 
 **Verification:** Map affected behaviors to the existing capability scenarios and record relevant runtime evidence once implemented. Documentation-only moves require consistency review rather than an app build. Full product acceptance, accessibility, and release checks remain separate delivery gates.
 

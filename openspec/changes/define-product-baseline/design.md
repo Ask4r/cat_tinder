@@ -2,7 +2,7 @@
 
 ## Context
 
-See [proposal.md](proposal.md) for scope and the explicit no-counter coursework deviation. The baseline began with a Flutter starter. The user subsequently authorized development-plan slice 1 (discovery), which is now implemented. Settings appearance selection and retained root-tab history/crossfades were subsequently authorized and implemented; discovery-origin details are now implemented; the breed catalog and catalog-origin details are implemented; application-wide acceptance and delivery remain planned. See discovery-implementation.md for actual verification and limits.
+See [proposal.md](proposal.md) for scope and the clarified session-likes requirement. The baseline began with a Flutter starter. The user subsequently authorized development-plan slice 1 (discovery), which is now implemented. Settings appearance selection and retained root-tab history/crossfades were subsequently authorized and implemented; discovery-origin details are now implemented; the breed catalog and catalog-origin details are implemented; application-wide acceptance and delivery remain planned. See discovery-implementation.md for actual verification and limits.
 
 This artifact records the agreed product behavior and engineering boundaries. The structure, toolchain and discovery query/state integration are settled and implemented. The catalog extends that integration; full-application and release verification remain pending. The baseline documentation did not itself authorize implementation; subsequent user requests authorized discovery, Settings, navigation and both detail contexts with the breed catalog. The recent layout extraction and documentation reconciliations did not modify Figma files.
 
@@ -10,7 +10,7 @@ This artifact records the agreed product behavior and engineering boundaries. Th
 
 **Goals:** A small coherent discovery product with secondary breed learning, predictable navigation, and non-blocking voting. English copy follows the application reference. Android release APK is the required delivery target; desktop frames describe wider layouts, not an additional platform release obligation.
 
-**Non-Goals:** Counters of any kind, saved collections, account/login, persistent anonymous identity, encounter history, discovery filters, preferences beyond Light/Dark/System appearance and Metric/Imperial measurements, matching, messaging, custom backend, guaranteed vote delivery, offline download system. Assets and detailed visual design development are outside this stage. Figma need not demonstrate interactions through a working prototype.
+**Non-Goals:** Persistent, per-image, breed, account or global like totals, saved collections, account/login, persistent anonymous identity, encounter history, discovery filters, preferences beyond Light/Dark/System appearance and Metric/Imperial measurements, matching, messaging, custom backend, guaranteed vote delivery, offline download system. Assets and detailed visual design development are outside this stage. Figma need not demonstrate interactions through a working prototype.
 
 ## Decisions
 
@@ -25,7 +25,7 @@ Use the Figma **Cat tinder / Application** section (33:1843), not **Main pages**
 | Shared Details | 33:2757 | 33:1948 |
 | Settings | 112:16607 | 111:16290 |
 
-Retain the accepted design language as implementation proceeds. The latest reviewed Application frames omit visible counters and the separate simplified Cat details views. Unused counter library components do not authorize counting. Settings includes the explicitly approved appearance selector and the subsequently authorized measurement preference; other legacy Preferences content remains out of scope. Loading and error components have since been added and implemented. A working Figma interaction prototype is not required.
+Retain the accepted design language as implementation proceeds. The current Application headers restore the session likes counter on mobile and desktop, including root, details, loading and recovery views. The separate simplified Cat details views remain omitted. Settings includes the explicitly approved appearance selector and the subsequently authorized measurement preference; other legacy Preferences content remains out of scope. Loading and error components have since been added and implemented. A working Figma interaction prototype is not required.
 
 ### Data meaning
 
@@ -37,7 +37,7 @@ Use Discover, Breeds and Settings root tabs and a shared full breed-information 
 
 ### Voting without blocking discovery
 
-The local action accepts an encounter decision; it does not claim server confirmation. Prepare the next card/image where possible and submit the vote independently. Do not add confirmation alerts, automatic retry queues, or deduplication across encounters. This prioritizes continuity over guaranteed delivery, as requested. Like and Dislike remain equally primary actions despite different visual emphasis.
+The local action accepts an encounter decision; it does not claim server confirmation. Prepare the next card/image where possible and submit the vote independently. Do not add confirmation alerts, automatic retry queues, or deduplication across encounters. This prioritizes continuity over guaranteed delivery, as requested. Like and Dislike remain equally primary actions despite different visual emphasis. An accepted Like increments the in-memory session total exactly once before independent vote submission; failed/slow submission does not roll it back. The header shows the same total across all views. A fresh launch/browser reload starts at zero. Dislike, skipped photos, cancelled gestures, retry and duplicate activation do not increment it; a new encounter of the same image can increment it again. This stores one aggregate integer, not vote history or an API-retrieved total.
 
 ## Action hierarchy and availability
 
@@ -80,11 +80,11 @@ Implementation must support these existing assignment constraints:
 - Predeclared gates: formatting, clean Flutter analysis, release APK build, acceptance journeys/failure scenarios, and visual/accessibility review of the eventual UI. Log actual results against commits and record genuine review findings. Automated tests are optional, not a blanket requirement.
 - Preserve this baseline in commit history before principal implementation when committing is authorized. No commit or push is performed by this documentation task.
 - Final delivery: repository, exact commit SHA, matching GitHub Release APK, and current screenshots/video including an error state. A custom launcher icon remains a later delivery obligation; no asset decision is made here.
-- Final README has eight sections: description; completed features; known issues/unimplemented requirements (including counter omission); screenshots/video; APK link; launch/check commands and results; 5–10 sentences explaining the app written by the user without AI; implementation track/AI usage with links to specs, gate log, and review.
+- Final README has eight sections: description; completed features; known issues/unimplemented requirements; screenshots/video; APK link; launch/check commands and results; 5–10 sentences explaining the app written by the user without AI; implementation track/AI usage with links to specs, gate log, and review.
 
 ## Risks / Trade-offs
 
-- No like counter → deliberate assignment deviation; do not restore it silently or claim full rubric compliance.
+- The counter ambiguity is resolved: count accepted positive votes in the current app session. This resolves the earlier omission without claiming completion of other acceptance/delivery obligations.
 - Best-effort votes can be lost or have uncertain outcomes → accept this product trade-off; handle failures safely and never claim confirmed delivery.
 - Prefetch cannot guarantee uninterrupted browsing during content outages → bounded loading and content-specific recovery remain necessary.
 - Optional source data can be absent → show Not provided for key facts, omit unavailable ratings (and the entire care section if none remain) and absent Additional information entries, and never infer facts or introduce another content service.

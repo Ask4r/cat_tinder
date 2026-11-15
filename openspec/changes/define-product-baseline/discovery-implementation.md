@@ -1,5 +1,8 @@
 # Discovery implementation evidence
 
+Current decision (2026-11-15): the clarified assignment requires a session likes counter, now implemented. Earlier entries describing counter exclusion record historical decisions and are superseded by the session-counter specification and the latest evidence entry below.
+
+
 Current scope: development-plan slice 1, subsequently authorized Settings appearance selection, retained root-tab navigation, and the completed selected Widgetbook/Alchemist scope. Earlier sections below record historical implementation stages and their checks; later decisions supersede them. Current behavior is defined by the capability specs and lib/ui/README.md. Reviewed working-tree changes against base commit `ac42237b75552e96431957cdc1aca472d9aacfa6`; no commit or publication is performed by this task.
 
 ## Implemented behavior
@@ -963,3 +966,23 @@ Reviewed base `813bb5aa00d47f9640f997ea1eb9104492e489a6` plus the current uncomm
 - Added catalog-owned interactive playgrounds for production DiscoveryStage/DiscoveryCard, BreedCard and BreedInformation. Existing ThemeSelector moved in navigation to its Settings owner. The collapsible tree mirrors `ui/widgets` and `app/pages`; current UI sheets and screenshots are retained without duplicate app-child matrices. Offline fixtures and simulated actions stay in Widgetbook; no API key, live vote or saved preference is involved.
 - Extended existing discovery contracts to wait for resumed preparation after same-photo retry and exhausted-queue recovery; no additional test scenarios were added. Formatting, strict analysis, all 30 retained tests with unchanged screenshot baselines, application and Widgetbook profile web builds, and whitespace checks passed.
 - Debug Chromium fixture runs: all first-three photos failed, current retry succeeded, both following photos were requested again and subsequent votes reached ready cards without further retry. Skipping eight failed photos submitted zero votes; exhausted-queue retry prepared three photographs even when the returned URLs repeated the failed batch. Mid-transition/settled captures confirmed the skip crossfade. Production-card dragging, vote, skip, retry and supply-card controls worked in Widgetbook; breed card/info, Settings and existing button playground routes loaded without runtime exceptions. These runtime checks do not replace skipped Android acceptance or authorize release/publication.
+
+## Clarified session likes counter — 2026-11-15
+
+Reviewed base `813bb5aa00d47f9640f997ea1eb9104492e489a6` plus the current working tree. The user clarified the assignment: the header counts accepted Like votes during the current session. This supersedes the former exclusion and resolves the recorded counter omission; other acceptance/delivery obligations remain pending.
+
+- Inspected the restored Figma counter instances `254:30690`/`254:30695` and header masters `32:1671`/`32:1698` through the connected local agent plugin after the hosted connector reported its plan limit. Figma was read only. The existing heart asset is rendered at 12px with `fgQuaternary`, a 4px token gap, and Inter text-sm/medium with `textTertiary`. Header gutters match 32px desktop and 16px left/12px right mobile. Enlarged text can grow the header rather than clipping its contents.
+- DiscoveryState owns one in-memory `sessionLikes` aggregate. The existing accepted-decision guard precedes the increment, which occurs atomically with queue advancement; only positive decisions add one. Every refill/photo/recovery snapshot retains the count. No API counting request, persistent storage, identity or vote history is introduced. A fresh provider/app session starts at zero.
+- The shared application header watches only the count, including contextual routes and recovery views. It displays `0 likes`, `1 like`, or the plural total, and exposes `like_counter` with a native polite session-labelled semantic value. Existing header branding, theme aliases, card controls, votes and navigation remain intact.
+- Updated the active specs, design/proposal, tasks, maintenance gates, AGENTS and README. Older evidence remains historical with an explicit supersession note. Existing discovery contracts cover initial zero, positive votes despite transport failure, duplicate activation, dislikes, retry/skip and independently liked repeated images; no new test scenario or screenshot matrix was added.
+- Verification: strict analysis, all 30 retained tests including unchanged screenshots, profile web build and whitespace review passed. A fresh isolated headless Chromium profile was used because the previous Flutter debug Chromium instance had closed. Fixture-backed checks confirmed one increment for double activation despite a failed vote response, unchanged count for Dislike, another increment for a native touch swipe, continuity through details/Settings, and reset to zero on reload. Mobile light/dark, desktop and 320px/200%-text header renders were inspected against the Figma recipe. No spoken screen-reader or Android acceptance is claimed.
+
+
+## Session-heart feedback — 2026-11-15
+
+The header heart immediately takes `fgBrandPrimary` on each session-like increment, including its fill, then returns to the normal `fgQuaternary` outline over 500ms using Flutter’s native AnimationController. A second Like restarts from full highlight; mounting a header with an existing total does not replay it. Reduced motion retains the static outline. The fill-only SVG reuses the existing heart path; the outline, dimensions, counter text, semantics and session accounting remain unchanged. Animation ownership stays private to ApplicationHeader.
+
+Strict project analysis and the 30 retained tests passed. A temporary native Flutter capture probe verified immediate brand/fill, midpoint fade, repeated-Like restart and completion after 500ms; it passed and was removed rather than adding a permanent per-issue UI suite. No Figma edits or screenshot-baseline changes were made.
+
+
+The subsequent heart-size adjustment uses the same animation value with native Transform.scale: 120% immediately on Like, returning linearly to 100% over 500ms. The centered paint transform preserves the 12px layout slot and text position; restart and reduced-motion behavior remain shared with the color feedback. Formatting, strict analysis and whitespace checks passed.

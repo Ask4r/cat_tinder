@@ -7,7 +7,7 @@ Navigation, recovery, dependency choices, and relevant validation belong within 
 ## 1. Cat discovery
 
 - [x] 1.1 Show the current cat photograph and first-listed breed using the shared image queue, background append-only refill, and photograph preloading. Establish the Cached Query–Dio–Riverpod integration here, including centralized callbacks, safe cancellation/reuse, shared requests, and once-per-execution refill consumption. Choose image loading/cache handling and initial refill/preload settings within this feature.
-- [x] 1.2 Support Like/Dislike through buttons and swipes, advancing immediately while independently attempting the image vote. Accept one decision per encounter, permit repeated images, and retain no discovery history or counters.
+- [x] 1.2 Support Like/Dislike through buttons and swipes, advancing immediately while independently attempting the image vote. Accept one decision per encounter, permit repeated images, and retain no discovery history. Track accepted positive votes in the session header counter.
 - [x] 1.3 Include bounded initial loading, exhausted-queue recovery, and same-photograph retry/skip without voting. Keep background refill failures unobtrusive while usable cards remain; isolate vote failures from content recovery and keep refill retryable.
 
 Acceptance follows [cat-discovery](specs/cat-discovery/spec.md) and the applicable [content-recovery](specs/content-recovery/spec.md) scenarios, including overlapping input/refill, cached-result replay, empty or unusable records, and slow/failed votes. The callback/state dependency boundary is implemented and reviewed under G5–G6; preserve it when extending discovery.
@@ -53,7 +53,7 @@ Use the complete capability scenarios and record results against the reviewed ve
 Platform branding is implemented: launcher/favicon assets, visible app names, descriptions, web manifest and startup branding. Asset generation uses `icons_launcher` and `flutter_native_splash`, with existing platform policies and first-frame timing preserved. See [branding sources and regeneration](../../../assets/branding/README.md). This completes the icon/metadata portion of 5.1 only; release APK acceptance, media, signing/identity review and publication remain pending.
 
 - [ ] 5.1 Prepare the release APK and current screenshots/video including a recovery state, retaining the implemented launcher branding. Use externalized API configuration and standard formatting, clean analysis, and release-build checks; record actual commands/results and verify the resulting APK without committing secrets or TLS workarounds.
-- [ ] 5.2 Complete the eight-section submission README described in design.md, disclose the deliberate counter omission, link specifications and verification/review evidence, and obtain the user's own 5–10 sentence explanation without AI authorship.
+- [ ] 5.2 Complete the eight-section submission README described in design.md, link specifications and verification/review evidence, and obtain the user's own 5–10 sentence explanation without AI authorship.
 - [ ] 5.3 Publish only when authorized. Verify the repository, exact submitted commit, GitHub Release tag/APK, commands, and media refer to the same version and are accessible.
 
 Commit, push and publication require authorization. Completion of the catalog milestone does not mark the remaining feature or delivery tasks complete.
