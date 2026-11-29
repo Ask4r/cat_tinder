@@ -47,7 +47,7 @@ Check native Flutter/package configuration and, when necessary, source before ad
 
 For extractions, preserve widget keys, retained elements, inherited Theme/Material/Ink/text scopes, clipping and paint order, callback captures, timers/controllers and mounted/disposal guards. Do not move native button/ripple interaction ownership merely to shorten a build method.
 
-Manually inspect affected transitions as well as settled states alongside the scoped screenshot coverage: hover, focus, touch press/release/cancel, disabled/loading changes, stationary-pointer enablement, theme changes mid-animation, rapid reversal and reduced motion. Preserve variant-specific policies; underline and vertical-line tabs have no base background or focus outline; unselected gray tabs have no hover fill. Theme-following ripple colors and delayed touch selection belong only to the Settings-owned ThemeSelector; shared tabs use ordinary color transitions and native ink. Use the UI guide for details; do not reintroduce Flutter UI regression suites for individual past bugs.
+Manually inspect affected transitions as well as settled states alongside the scoped screenshot coverage: hover, focus, touch press/release/cancel, disabled/loading changes, stationary-pointer enablement, theme changes mid-animation, rapid reversal and reduced motion. Preserve variant-specific policies; underline and vertical-line tabs have no base background or focus outline; unselected gray tabs have no hover fill. Theme-following ripple colors belong only to the Settings-owned illustrated ThemeSelector; shared tabs use ordinary color transitions and native ink. Use the UI guide for details; do not reintroduce Flutter UI regression suites for individual past bugs.
 
 ## Configuration
 

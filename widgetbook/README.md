@@ -100,15 +100,15 @@ AppTooltip now uses native overlay-local geometry, so no catalog positioning sub
 
 HorizontalTabs retains grouped light/dark sheets and a playground. Its 26 desktop examples per theme retain intrinsic and full-width-with-slots compositions for all five desktop styles at both sizes (20 examples), representative overflow for underline/small, minimal/medium, border/medium and brand/small (four), and fully disabled underline/small and gray/medium (two). Decorated minimal/border overflow remains represented; individual disabled items still appear in every desktop group. The playground exposes desktop presentation, selection, item fields and tooltip boundaries; the breakpoint knob is intentionally omitted. Two screenshot tests capture these grouped horizontal_tabs sheets.
 
-There is no standalone TabButton story or screenshot suite. Shared tab rendering is reviewed through HorizontalTabs and Settings ThemeSelector. This does not imply exhaustive automated interaction coverage or coverage of the standalone vertical-line style and custom callback samples.
+There is no standalone TabButton story or screenshot suite. Shared tab rendering is reviewed through HorizontalTabs. This does not imply exhaustive automated interaction coverage or coverage of the standalone vertical-line style and custom callback samples.
 
 ## ThemeSelector
 
 ThemeSelector has its own **Playground**, rendering the Settings-owned component separately from TabButton/HorizontalTabs. Clicking Light/Dark/System updates local selection and the preview's AnimatedTheme using MaterialApp's default theme duration and linear curve. It does not start the application, use Riverpod or read/write saved preferences. The catalog sidebar is unaffected.
 
-The value knob sets the starting selection when Widgetbook rebuilds the preview; clicks then control local selection. The onChanged sample can update selection or do nothing (the required callback remains non-null and the buttons remain interactive). Host controls provide Device/Light/Dark system brightness, preview width and reduced motion. System follows the actual device unless simulated. Focus preview retains native Tab/Shift+Tab traversal and Escape return. No dashed boundary is rendered. The playground remains the interactive transition story.
+The value knob sets the starting selection when Widgetbook rebuilds the preview; clicks then control local selection. The onChanged sample can update selection or do nothing (the required callback remains non-null and the buttons remain interactive). Host controls provide Device/Light/Dark system brightness, preview width and reduced motion. The padding knob controls horizontal content padding inside the selector viewport; overflowing cards support native mouse dragging. System follows the actual device unless simulated. Focus preview retains native Tab/Shift+Tab traversal and Escape return. No dashed boundary is rendered. The playground remains the interactive transition story.
 
-ThemeSelector is playground-only. Its theme-transition and input behavior is inspected interactively; static sheets and dedicated screenshot tests are intentionally omitted because settled gray-tab styling overlaps HorizontalTabs.
+ThemeSelector is playground-only. Its theme-transition and input behavior is inspected interactively; static sheets and dedicated screenshot tests remain intentionally omitted for this scope. The playground now renders the illustrated preference cards instead of gray tabs.
 
 ## LoadingIndicator and LoadingState
 
@@ -118,7 +118,7 @@ LoadingState follows the dedicated Figma loading component: line-simple, line-sp
 
 PageHeader intentionally has no standalone stories or screenshot tests; its simple text/action composition is inspected in application context.
 
-Navigation groups existing stories under `base`, `application` and `assets`, matching the UI widget categories. Settings-owned ThemeSelector is included under `application` for catalog discovery; its production ownership remains in the Settings page. Sheets, playground controls and screenshot paths are unchanged by this navigation grouping.
+Navigation groups existing stories under `base`, `application` and `assets`, matching the UI widget categories. Settings-owned ThemeSelector is listed under `app/pages/settings`, matching its production ownership. Sheets, playground controls and screenshot paths are unchanged by this navigation grouping.
 
 
 ## AppIcon

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:cat_tinder/api/breeds/breed.dart';
 import 'package:cat_tinder/ui/theme.dart';
 import 'package:cat_tinder/ui/widgets/base/app_button.dart';
+import 'package:cat_tinder/ui/widgets/internal/selection_area.dart';
 import 'package:cat_tinder/ui/widgets/internal/selection_foreground.dart';
 import 'package:cat_tinder/ui/widgets/internal/pointer_feedback.dart';
 import 'package:cat_tinder/ui/widgets/internal/delegating_ripple_factory.dart';
@@ -12,9 +13,15 @@ import '../../layouts/application_layout.dart';
 import '../../widgets/breed_photograph.dart';
 
 class BreedCard extends StatefulWidget {
-  const BreedCard({super.key, required this.breed, required this.onOpen});
+  const BreedCard({
+    super.key,
+    required this.breed,
+    required this.onOpen,
+    this.onPhotographReady,
+  });
   final Breed breed;
   final VoidCallback onOpen;
+  final ValueChanged<ImageProvider>? onPhotographReady;
 
   @override
   State<BreedCard> createState() => _BreedCardState();
@@ -73,14 +80,18 @@ class _BreedCardState extends State<BreedCard> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                BreedPhotograph(breed: breed, card: true),
+                BreedPhotograph(
+                  breed: breed,
+                  card: true,
+                  onReady: widget.onPhotographReady,
+                ),
                 Padding(
                   padding: EdgeInsets.all(ui.space(desktop ? 6 : 5)),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: ui.space(5),
                     children: [
-                      SelectionArea(
+                      AppSelectionArea(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           spacing: ui.space(1),
@@ -149,7 +160,7 @@ class BreedTag extends StatelessWidget {
           horizontal: ui.space(2),
           vertical: ui.space(.5),
         ),
-        child: SelectionArea(
+        child: AppSelectionArea(
           child: SelectionForeground(
             child: Text(
               label,

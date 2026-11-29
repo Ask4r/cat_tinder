@@ -1,5 +1,6 @@
 import 'package:cached_query/cached_query.dart';
 import 'package:flutter/material.dart';
+import 'package:cat_tinder/ui/widgets/internal/selection_area.dart';
 import 'package:cat_tinder/ui/widgets/internal/selection_foreground.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cat_tinder/state/breeds.dart';
@@ -7,7 +8,7 @@ import 'package:cat_tinder/state/measurement_units.dart';
 
 import 'package:cat_tinder/api/breeds/breed.dart';
 import 'package:cat_tinder/ui/theme.dart';
-import 'package:cat_tinder/ui/widgets/base/app_button.dart';
+import 'package:cat_tinder/ui/widgets/application/page_header.dart';
 import 'package:cat_tinder/ui/widgets/application/loading_state.dart';
 
 import '../../layouts/application_layout.dart';
@@ -47,27 +48,7 @@ class _BreedDetailsPageState extends ConsumerState<BreedDetailsPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: ui.space(6),
         children: [
-          Align(
-            alignment: Alignment.centerLeft,
-            child: AppButton(
-              hierarchy: AppButtonHierarchy.secondary,
-              size: AppButtonSize.sm,
-              label: 'Back',
-              icon: 'arrow-left',
-              onPressed: widget.onBack,
-            ),
-          ),
-          SelectionArea(
-            child: Semantics(
-              header: true,
-              child: SelectionForeground(
-                child: Text(
-                  seed.name,
-                  style: ui.text.textXl.copyWith(fontWeight: FontWeight.w600),
-                ),
-              ),
-            ),
-          ),
+          PageHeader(title: seed.name, onBack: widget.onBack),
           LayoutBuilder(
             builder: (context, constraints) {
               final desktop =
@@ -78,7 +59,7 @@ class _BreedDetailsPageState extends ConsumerState<BreedDetailsPage> {
                 spacing: ui.space(3),
                 children: [
                   widget.photograph,
-                  SelectionArea(
+                  AppSelectionArea(
                     child: SelectionForeground(
                       child: Text(
                         seed.name,

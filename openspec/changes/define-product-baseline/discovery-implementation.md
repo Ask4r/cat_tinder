@@ -986,3 +986,49 @@ Strict project analysis and the 30 retained tests passed. A temporary native Flu
 
 
 The subsequent heart-size adjustment uses the same animation value with native Transform.scale: 120% immediately on Like, returning linearly to 100% over 500ms. The centered paint transform preserves the 12px layout slot and text position; restart and reduced-motion behavior remain shared with the color feedback. Formatting, strict analysis and whitespace checks passed.
+
+
+## Settings preference cards and refreshed icons — 2026-11-30
+
+Inspected Settings frames `111:16290`/`112:16607`, Display preference options `264:10957`, Measurement units `277:25156`, the updated details frame, icon masters, Featured icon and Loading indicator through the Figma connector and local agent plugin. Design files were read only.
+
+- ThemeSelector now renders System/Light/Dark illustrated preference cards using the original Figma landscape vectors and token-colored miniature surfaces. The 200×132 previews, selected border/radio, labels, horizontal overflow and mobile edge extension follow the reference. Native buttons own activation/focus/ink; the existing color-only native InkRipple adapter keeps touch feedback synchronized with AnimatedTheme. The obsolete delayed gray-tab fill helper was removed.
+- MeasurementSelector reuses white md TabButtons with a narrow radius override inside the Figma secondary segmented surface. Settings now places both preferences beneath Appearance, separated by a divider, with the reference spacing and responsive rows. The existing state controllers, serialized preference writes and startup restoration are unchanged. The existing ThemeSelector playground now presents the cards; no new screenshot matrices or permanent per-issue tests were added.
+- Refreshed changed original icon vectors, including the placeholder, heart, search, arrows and compact loading icon. The filled feedback heart uses the updated outline path. Compact loading uses the Figma 30% track and rounded quarter-circle with hierarchy-specific foreground/opacity; modern small FeaturedIcon uses the current 6px radius. Larger loading assets and the app-logo master were compared and retain their existing geometry. Rotation, dot-opacity animation, reduced motion, screenshot resets and heart timing remain unchanged.
+- Updated shared-component screenshots affected by the authorized vector/recipe changes; coverage is unchanged. A temporary native rendering/interaction probe checked desktop, mobile, short and 320px/enlarged-text Settings, horizontal scrolling and Dark activation, measurement selection, keyboard traversal and intermediate AnimatedTheme colors; captures were inspected and the probe removed. Preference persistence remains covered by the retained state contracts. Breed details were inspected and continue without root tabs; optional-data behavior is unchanged.
+
+Final verification: formatting and strict analysis passed; all 30 retained tests passed against the reviewed updated baselines; application and Widgetbook profile web builds passed; whitespace checks passed. The builds still report the existing optional CupertinoIcons font-family warning from the dependency graph; no Cupertino dependency was restored. This change was checked through native rendered captures and interaction probes, not fresh browser, Android or spoken-screen-reader acceptance. Application-wide acceptance and delivery remain pending.
+
+### Settings selector viewport follow-up — 2026-11-30
+
+The mobile theme-card viewport now extends through both page gutters, with symmetric padding inside the scrolling content to preserve initial/final card alignment. ThemeSelector locally opts mouse devices into Flutter's native drag scrolling; touch, trackpad and native wheel behavior remain owned by Scrollable. No manual pointer-delta or wheel translation was added. Wide layouts do not scroll when all cards fit. The catalog exposes the new padding option. A temporary probe verified the 0–390px mobile viewport, cards passing the left edge after touch dragging, and native mouse dragging of an overflowing desktop selector; it passed and was removed. Strict analysis and whitespace checks passed. Preference state, persistence and theme interpolation were not changed.
+
+### Breed-details header alignment — 2026-11-30
+
+Inspected current Figma header instances `34:5282` and `34:5431` via the local agent plugin. Both use xs Link gray Back (16px arrow, 20px line height), a 16px internal gap, and the 20px semibold title without supporting copy. BreedDetailsPage now reuses PageHeader's optional Back/supporting-text presentation instead of separate secondary-button and heading blocks. The outer 24px content gap, native heading/text-selection semantics, existing onBack callback, detail contexts, scroll restoration and absence of root tabs are unchanged. A temporary rendered probe matched the 66px header height at mobile/desktop reference widths and verified Back activation; captures were inspected and the probe removed. Strict analysis passed.
+
+## Catalog photograph reuse in Chrome — 2026-11-30
+
+Returning to previously visited catalog pages no longer starts image loading again solely because their cards were unmounted. The first live-service page exceeded Flutter's default 100 MB decoded-image cache, so widget disposal allowed its photographs to be evicted. The catalog now retains successful native image streams until its own disposal, with callback plumbing through BreedCard, BreedPhotograph and RemotePhotograph. Flutter still owns decoding/cache lookup; failures are not retained and explicit retry remains available. Representative-photo URL queries remain in the session Cached Query cache without changing freshness. No global image-cache limit, discovery policy, navigation or pagination layout changed. Retaining visited photographs trades additional memory for immediate page revisits.
+
+Verified in a separate tab of the running Flutter debug Chromium: page 2 → page 1 produced no new Cat API/image requests, and the previously loaded image elements were complete. A temporary native probe forced cache pressure, verified reuse across widget unmount/remount and fresh loading after catalog retention disposal, then was removed.
+
+Final checks: strict Flutter analysis, all 30 existing tests (including unchanged screenshots), profile web build and `git diff --check` passed. Android was not exercised for this Chrome report.
+
+## Settings measurement tabs reuse — 2026-11-30
+
+Settings now directly composes the existing `HorizontalTabs<MeasurementUnits>` border variant at md size. Removed the page-owned MeasurementSelector composition and its now-unused TabButton radius override. The shared variant owns container styling, overflow scrolling, selected-item reveal, focus and pointer/touch feedback. Preference controllers/persistence and the illustrated theme cards are unchanged. Strict analysis and all 30 existing tests passed; screenshot baselines were not changed.
+
+## Text selection without invisible Tab stops — 2026-11-30
+
+Existing read-only selection boundaries now use the shared internal AppSelectionArea: native ExcludeFocusTraversal around native SelectionArea. This also excludes Flutter web's otherwise separately traversable text context-menu platform view. Native direct focus, selection, copy shortcuts and selection foreground painting remain intact. Interactive controls remain outside text-only regions; no focus trap, custom traversal policy or keyboard handler was added.
+
+Verified in rebuilt debug Chromium: consecutive Tab presses traverse Discover, Breeds, Settings, System, Light, Dark, Metric and Imperial without text-only stops. A temporary native interaction probe verified surrounding control traversal and mouse selection plus Ctrl+C; removed after verification. Strict analysis, all 30 existing tests, unchanged screenshot baselines, profile web build, formatting and diff whitespace checks passed.
+
+## Optional like haptics — 2026-11-30
+
+Added enabled-by-default Haptic feedback On/Off in Settings using the existing md border HorizontalTabs and preference-row layout. Inspected the current Figma Settings master: Button border, md, non-full-width; no Figma changes. Startup restores the boolean preference through the existing SharedPreferences allow-list/provider overrides. Saves are serialized and session choice updates immediately.
+
+DiscoverPage observes accepted session-like increments and issues one best-effort native lightImpact per increase when enabled. API submission, card animation, queue state, counts and focus behavior are unchanged. Dislikes/repeated decisions cannot produce an increment; switching preferences does not replay past likes.
+
+Strict analysis and all 31 retained tests passed, including the added preference immediate-update/rapid-write/restart contract. A temporary platform-channel probe verified one call per increment, no duplicate call for unchanged counts, suppression while Off, and no replay on re-enabling; removed after verification. Physical haptics were not tested on Android/iOS hardware.

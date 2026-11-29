@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:cat_tinder/state/haptics.dart';
+import 'package:cat_tinder/ui/widgets/internal/selection_area.dart';
 import 'package:cat_tinder/ui/widgets/internal/selection_foreground.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -23,6 +26,15 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<int>(discoveryProvider.select((state) => state.sessionLikes), (
+      previous,
+      likes,
+    ) {
+      if (previous != null && likes > previous && ref.read(hapticsProvider)) {
+        // Device feedback is best-effort and never blocks an accepted vote.
+        HapticFeedback.lightImpact().ignore();
+      }
+    });
     final discovery = ref.watch(discoveryProvider);
     final actions = ref.read(discoveryProvider.notifier);
     _prefetcher.update(context, discovery);
@@ -40,7 +52,7 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
           onDetails: widget.onDetails,
         ),
         SizedBox(height: context.ui.space(6)),
-        SelectionArea(
+        AppSelectionArea(
           child: SelectionForeground(
             child: Text(
               'Swipe left to dislike · Swipe right to like',

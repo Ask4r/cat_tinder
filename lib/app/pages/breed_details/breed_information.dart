@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cat_tinder/ui/widgets/internal/selection_area.dart';
 import 'package:cat_tinder/ui/widgets/internal/selection_foreground.dart';
 
 import 'package:cat_tinder/api/breeds/breed.dart';
@@ -51,7 +52,7 @@ class BreedInformation extends StatelessWidget {
     ];
     Widget divider() =>
         Divider(height: 1, thickness: 1, color: ui.colors.borderSecondary);
-    return SelectionArea(
+    return AppSelectionArea(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: ui.space(6),

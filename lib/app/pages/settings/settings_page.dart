@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
+import 'package:cat_tinder/ui/widgets/internal/selection_area.dart';
 import 'package:cat_tinder/ui/widgets/internal/selection_foreground.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cat_tinder/state/appearance.dart';
 import 'package:cat_tinder/state/measurement_units.dart';
+import 'package:cat_tinder/state/haptics.dart';
+
 import 'package:cat_tinder/ui/widgets/application/horizontal_tabs.dart';
+
 import 'package:cat_tinder/ui/theme.dart';
 import 'package:cat_tinder/ui/widgets/application/page_header.dart';
 
 import 'theme_selector.dart';
-import 'settings_tab_fill.dart';
 
 import '../../layouts/application_layout.dart';
 
@@ -25,14 +29,32 @@ class SettingsPage extends ConsumerWidget {
     );
     final selection = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: variables.space(4),
       children: [
-        ThemeSelector(
-          value: appearance,
-          onChanged: (value) =>
-              ref.read(appearanceProvider.notifier).select(value),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final mobile =
+                MediaQuery.sizeOf(context).width <
+                ApplicationLayout.desktopBreakpoint;
+            final gutter = mobile
+                ? ApplicationLayout.containerPadding(context)
+                : 0.0;
+            final width = constraints.maxWidth + gutter * 2;
+            return OverflowBox(
+              alignment: Alignment.center,
+              fit: OverflowBoxFit.deferToChild,
+              minWidth: width,
+              maxWidth: width,
+              child: ThemeSelector(
+                padding: EdgeInsets.symmetric(horizontal: gutter),
+                value: appearance,
+                onChanged: (value) =>
+                    ref.read(appearanceProvider.notifier).select(value),
+              ),
+            );
+          },
         ),
-        SizedBox(height: variables.space(2)),
-        SelectionArea(
+        AppSelectionArea(
           child: SelectionForeground(
             child: Text(
               'System follows your device’s appearance.\nChanges apply immediately.',
@@ -44,17 +66,16 @@ class SettingsPage extends ConsumerWidget {
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: variables.space(6),
       children: [
         const PageHeader(
           title: 'Settings',
           supportingText: 'Make Cat tinder feel right for you.',
         ),
-        SizedBox(height: variables.space(6)),
         const _SectionHeading(
           title: 'Appearance',
           text: 'Choose how the app looks on your device.',
         ),
-        SizedBox(height: variables.space(6)),
         _PreferenceRow(
           label: const _PreferenceLabel(
             title: 'App theme',
@@ -62,12 +83,11 @@ class SettingsPage extends ConsumerWidget {
           ),
           selection: selection,
         ),
-        SizedBox(height: variables.space(8)),
-        const _SectionHeading(
-          title: 'Measurements',
-          text: 'Choose how breed measurements are displayed.',
+        Divider(
+          height: 1,
+          thickness: 1,
+          color: variables.colors.borderSecondary,
         ),
-        SizedBox(height: variables.space(6)),
         _PreferenceRow(
           label: const _PreferenceLabel(
             title: 'Measurement units',
@@ -75,25 +95,67 @@ class SettingsPage extends ConsumerWidget {
           ),
           selection: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: variables.space(2),
+            spacing: variables.space(4),
             children: [
-              HorizontalTabs<MeasurementUnits>(
-                fillAnimationBuilder: animateSettingsTabFill,
-                style: HorizontalTabsStyle.gray,
-                value: ref.watch(measurementUnitsProvider),
-                items: const [
-                  TabItem(value: MeasurementUnits.metric, label: 'Metric'),
-                  TabItem(value: MeasurementUnits.imperial, label: 'Imperial'),
-                ],
-                onChanged: (value) =>
-                    ref.read(measurementUnitsProvider.notifier).select(value),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: HorizontalTabs<MeasurementUnits>(
+                  style: HorizontalTabsStyle.border,
+                  size: TabSize.md,
+                  items: const [
+                    TabItem(value: MeasurementUnits.metric, label: 'Metric'),
+                    TabItem(
+                      value: MeasurementUnits.imperial,
+                      label: 'Imperial',
+                    ),
+                  ],
+                  value: ref.watch(measurementUnitsProvider),
+                  onChanged: (value) =>
+                      ref.read(measurementUnitsProvider.notifier).select(value),
+                ),
               ),
-              SelectionArea(
+              AppSelectionArea(
                 child: SelectionForeground(
                   child: Text(
                     'Metric uses kg and cm; imperial uses lb and in.\nIf your preferred units are unavailable, the supplied units are shown.',
                     style: supporting,
                   ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Divider(
+          height: 1,
+          thickness: 1,
+          color: variables.colors.borderSecondary,
+        ),
+        _PreferenceRow(
+          label: const _PreferenceLabel(
+            title: 'Haptic feedback',
+            text: 'Feel a light tap when you like a cat.',
+          ),
+          selection: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: variables.space(4),
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: HorizontalTabs<bool>(
+                  style: HorizontalTabsStyle.border,
+                  size: TabSize.md,
+                  items: const [
+                    TabItem(value: true, label: 'On'),
+                    TabItem(value: false, label: 'Off'),
+                  ],
+                  value: ref.watch(hapticsProvider),
+                  onChanged: (value) =>
+                      ref.read(hapticsProvider.notifier).select(value),
+                ),
+              ),
+              AppSelectionArea(
+                child: SelectionForeground(
+                  child: Text('On supported devices.', style: supporting),
                 ),
               ),
             ],
@@ -112,7 +174,7 @@ class _PreferenceLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
-    return SelectionArea(
+    return AppSelectionArea(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: ui.space(1),
@@ -156,7 +218,7 @@ class _PreferenceRow extends StatelessWidget {
           SizedBox(width: 280, child: label),
           Flexible(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 400),
+              constraints: const BoxConstraints(maxWidth: 648),
               child: selection,
             ),
           ),
@@ -184,7 +246,7 @@ class _SectionHeading extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: ui.colors.borderSecondary)),
       ),
-      child: SelectionArea(
+      child: AppSelectionArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: ui.space(1),

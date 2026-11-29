@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cat_tinder/state/discovery.dart';
 import 'package:cat_tinder/ui/widgets/assets/app_icon.dart';
+import 'package:cat_tinder/ui/widgets/internal/selection_area.dart';
 import 'package:cat_tinder/ui/widgets/internal/selection_foreground.dart';
 
 import 'package:cat_tinder/ui/theme.dart';
@@ -44,7 +45,7 @@ class ApplicationHeader extends StatelessWidget {
               ),
               SizedBox(width: context.ui.space(2)),
               Expanded(
-                child: SelectionArea(
+                child: AppSelectionArea(
                   child: SelectionForeground(
                     child: Text(
                       'Cat tinder',
@@ -93,7 +94,7 @@ class _SessionLikes extends ConsumerWidget {
         children: [
           _LikeHeart(count: count),
           Flexible(
-            child: SelectionArea(
+            child: AppSelectionArea(
               child: SelectionForeground(
                 child: Text(
                   label,

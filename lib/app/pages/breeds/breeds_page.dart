@@ -10,10 +10,12 @@ import 'package:cat_tinder/ui/widgets/application/pagination.dart';
 import 'package:cat_tinder/ui/widgets/application/loading_state.dart';
 import 'package:cat_tinder/ui/widgets/application/empty_state.dart';
 import 'package:cat_tinder/ui/widgets/base/app_button.dart';
+import 'package:cat_tinder/ui/widgets/internal/selection_area.dart';
 import 'package:cat_tinder/ui/widgets/internal/selection_foreground.dart';
 
 import '../../layouts/application_layout.dart';
 import 'breed_card.dart';
+import 'photograph_retention.dart';
 
 class BreedsPage extends ConsumerStatefulWidget {
   const BreedsPage({super.key, required this.onDetails});
@@ -23,11 +25,18 @@ class BreedsPage extends ConsumerStatefulWidget {
 }
 
 class _BreedsPageState extends ConsumerState<BreedsPage> {
+  final _photographs = PhotographRetention();
   late var _query = ref
       .read(breedQueriesProvider)
       .catalog(page: 0, limit: _pageSize);
   static const _pageSize = 6;
   int _page = 1;
+
+  @override
+  void dispose() {
+    _photographs.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +64,7 @@ class _BreedsPageState extends ConsumerState<BreedsPage> {
             Row(
               spacing: ui.space(2),
               children: [
-                SelectionArea(
+                AppSelectionArea(
                   child: Semantics(
                     header: true,
                     child: SelectionForeground(
@@ -161,6 +170,8 @@ class _BreedsPageState extends ConsumerState<BreedsPage> {
                                     width: width,
                                     child: BreedCard(
                                       breed: breed,
+                                      onPhotographReady: (image) =>
+                                          _photographs.retain(context, image),
                                       onOpen: () => widget.onDetails(breed),
                                     ),
                                   ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../internal/selection_area.dart';
 import '../internal/selection_foreground.dart';
 
 import '../../theme.dart';
@@ -42,7 +43,7 @@ class EmptyState extends StatelessWidget {
           child: Semantics(
             container: true,
             liveRegion: true,
-            child: SelectionArea(
+            child: AppSelectionArea(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,

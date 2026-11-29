@@ -4,8 +4,9 @@ import '../cat_api.dart';
 import 'breed.dart';
 import 'breed_page.dart';
 
-QueryConfig<T> _queryConfig<T>() => QueryConfig<T>(
+QueryConfig<T> _queryConfig<T>({bool retain = false}) => QueryConfig<T>(
   staleDuration: const Duration(minutes: 5),
+  ignoreCacheDuration: retain,
   refetchOnResume: false,
   refetchOnConnection: false,
 );
@@ -50,7 +51,7 @@ class BreedQueries {
   Query<String?> photograph(Breed breed) => Query<String?>(
     key: ['breed-photograph', breed.id, breed.imageUrl, breed.referenceImageId],
     cache: cache,
-    config: _queryConfig(),
+    config: _queryConfig(retain: true),
     queryFn: () async {
       if (breed.imageUrl != null) return breed.imageUrl;
       if (breed.referenceImageId == null) return null;

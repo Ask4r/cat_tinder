@@ -218,6 +218,11 @@ class _AppButtonState extends State<AppButton> {
       label: label,
       loadingLabel: loadingLabel,
       link: link,
+      loadingColor: primary
+          ? colors.fgWhite.withValues(alpha: .6)
+          : colorLink
+          ? colors.fgBrandSecondaryAlt
+          : colors.fgQuaternary,
     );
     final accessibleContent = iconOnly
         ? Semantics(
@@ -412,6 +417,7 @@ class _ButtonContent extends StatelessWidget {
     required this.label,
     required this.loadingLabel,
     required this.link,
+    required this.loadingColor,
   });
 
   final String? icon;
@@ -422,15 +428,13 @@ class _ButtonContent extends StatelessWidget {
   final String label;
   final String loadingLabel;
   final bool link;
+  final Color loadingColor;
 
   @override
   Widget build(BuildContext context) {
     final icon = this.icon;
     final trailingIcon = this.trailingIcon;
-    final spinner = Builder(
-      builder: (context) =>
-          LoadingIndicator(size: iconSize, color: IconTheme.of(context).color),
-    );
+    final spinner = LoadingIndicator(size: iconSize, color: loadingColor);
     return iconOnly
         ? (loading
               ? spinner

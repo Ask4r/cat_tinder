@@ -33,7 +33,7 @@ class FeaturedIcon extends StatelessWidget {
     final dimension = 32.0 + size.index * 8;
     final dark = style == FeaturedIconStyle.dark;
     final radius = switch (size) {
-      FeaturedIconSize.sm => dark ? v.radii.sm : v.radii.xs,
+      FeaturedIconSize.sm => v.radii.sm,
       FeaturedIconSize.md => v.radii.md,
       FeaturedIconSize.lg => v.radii.lg,
       FeaturedIconSize.xl => v.radii.xl,

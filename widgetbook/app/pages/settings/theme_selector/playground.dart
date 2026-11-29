@@ -30,9 +30,15 @@ Widget buildThemeSelectorPlayground(BuildContext context) {
     ),
     width: knobs.double.slider(
       label: 'Preview width',
-      initialValue: 400,
+      initialValue: 648,
       min: 240,
-      max: 640,
+      max: 720,
+    ),
+    padding: knobs.double.slider(
+      label: 'Horizontal padding',
+      initialValue: 0,
+      min: 0,
+      max: 32,
     ),
     reducedMotion: knobs.boolean(label: 'Reduced motion'),
   );
@@ -45,12 +51,13 @@ class _ThemePreview extends StatefulWidget {
     required this.systemBrightness,
     required this.width,
     required this.reducedMotion,
+    required this.padding,
   });
 
   final Appearance initialValue;
   final bool updateSelection, reducedMotion;
   final String systemBrightness;
-  final double width;
+  final double width, padding;
 
   @override
   State<_ThemePreview> createState() => _ThemePreviewState();
@@ -108,6 +115,9 @@ class _ThemePreviewState extends State<_ThemePreview> {
                       FocusPreview(
                         child: ThemeSelector(
                           value: value,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: widget.padding,
+                          ),
                           onChanged: (next) {
                             if (widget.updateSelection) {
                               setState(() => value = next);

@@ -16,6 +16,7 @@ class RemotePhotograph extends StatefulWidget {
     required this.errorBuilder,
     required this.query,
     this.bytes,
+    this.onReady,
   });
   final String url;
   final String semanticLabel;
@@ -24,6 +25,7 @@ class RemotePhotograph extends StatefulWidget {
   final Widget Function(VoidCallback retry) errorBuilder;
   final Uint8List? bytes;
   final Query<Uint8List> query;
+  final ValueChanged<ImageProvider>? onReady;
   @override
   State<RemotePhotograph> createState() => _RemotePhotographState();
 }
@@ -81,6 +83,7 @@ class _RemotePhotographState extends State<RemotePhotograph> {
     if (!mounted || _failed || _ready) return;
     _deadline.cancel();
     _ready = true;
+    widget.onReady?.call(_image!);
   }
 
   @override

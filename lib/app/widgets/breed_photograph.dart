@@ -15,9 +15,15 @@ import '../layouts/application_layout.dart';
 
 /// Representative breed imagery shared by catalog cards and their details.
 class BreedPhotograph extends ConsumerStatefulWidget {
-  const BreedPhotograph({super.key, required this.breed, this.card = false});
+  const BreedPhotograph({
+    super.key,
+    required this.breed,
+    this.card = false,
+    this.onReady,
+  });
   final Breed breed;
   final bool card;
+  final ValueChanged<ImageProvider>? onReady;
   @override
   ConsumerState<BreedPhotograph> createState() => _BreedPhotographState();
 }
@@ -90,6 +96,7 @@ class _BreedPhotographState extends ConsumerState<BreedPhotograph> {
                   height: height,
                   loading: loading,
                   errorBuilder: _failure,
+                  onReady: widget.onReady,
                 );
               }
               if (result.isError) return _failure(_query.refetch);

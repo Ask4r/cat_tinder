@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../internal/selection_area.dart';
 import '../internal/selection_foreground.dart';
 
 import 'package:flutter_svg/flutter_svg.dart';
@@ -107,7 +108,7 @@ class LoadingState extends StatelessWidget {
               if (text != null)
                 DefaultSelectionStyle.merge(
                   mouseCursor: SystemMouseCursors.wait,
-                  child: SelectionArea(
+                  child: AppSelectionArea(
                     child: SelectionForeground(
                       child: Text(
                         text!,

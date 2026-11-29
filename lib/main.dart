@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cat_tinder/state/appearance.dart';
 import 'package:cat_tinder/state/measurement_units.dart';
+import 'package:cat_tinder/state/haptics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cat_tinder/app/layouts/application_router.dart';
@@ -20,6 +21,7 @@ Future<void> main() async {
         allowList: {
           AppearancePreferences.storageKey,
           MeasurementPreferences.storageKey,
+          HapticPreferences.storageKey,
         },
       ),
     );
@@ -29,6 +31,9 @@ Future<void> main() async {
   runApp(
     ProviderScope(
       overrides: [
+        hapticsProvider.overrideWith(
+          () => HapticPreferences(preferences: preferences),
+        ),
         measurementUnitsProvider.overrideWith(
           () => MeasurementPreferences(preferences: preferences),
         ),
