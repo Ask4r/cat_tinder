@@ -30,7 +30,6 @@ class BreedPhotograph extends ConsumerStatefulWidget {
 
 class _BreedPhotographState extends ConsumerState<BreedPhotograph> {
   late final _queries = ref.read(breedQueriesProvider);
-  late final _query = _queries.photograph(widget.breed);
 
   Widget _failure(VoidCallback retry) => Center(
     child: widget.card
@@ -59,6 +58,7 @@ class _BreedPhotographState extends ConsumerState<BreedPhotograph> {
 
   @override
   Widget build(BuildContext context) {
+    final query = _queries.photograph(widget.breed);
     final desktop =
         MediaQuery.sizeOf(context).width >= ApplicationLayout.desktopBreakpoint;
     final height = widget.card
@@ -73,8 +73,10 @@ class _BreedPhotographState extends ConsumerState<BreedPhotograph> {
         child: ColoredBox(
           color: context.ui.colors.bgSecondary,
           child: StreamBuilder<QueryStatus<String?>>(
-            stream: _query.stream,
-            initialData: _query.state,
+            // Metadata changes select a new query and discard the old snapshot.
+            key: ValueKey(query.key),
+            stream: query.stream,
+            initialData: query.state,
             builder: (context, snapshot) {
               final result = snapshot.data!;
               final loading = Center(
@@ -99,7 +101,7 @@ class _BreedPhotographState extends ConsumerState<BreedPhotograph> {
                   onReady: widget.onReady,
                 );
               }
-              if (result.isError) return _failure(_query.refetch);
+              if (result.isError) return _failure(query.refetch);
               if (!result.isSuccess) {
                 return SizedBox(height: height, child: loading);
               }

@@ -1032,3 +1032,13 @@ Added enabled-by-default Haptic feedback On/Off in Settings using the existing m
 DiscoverPage observes accepted session-like increments and issues one best-effort native lightImpact per increase when enabled. API submission, card animation, queue state, counts and focus behavior are unchanged. Dislikes/repeated decisions cannot produce an increment; switching preferences does not replay past likes.
 
 Strict analysis and all 31 retained tests passed, including the added preference immediate-update/rapid-write/restart contract. A temporary platform-channel probe verified one call per increment, no duplicate call for unchanged counts, suppression while Off, and no replay on re-enabling; removed after verification. Physical haptics were not tested on Android/iOS hardware.
+
+
+## Catalog photograph lifecycle review fixes — 2026-11-30
+
+Reviewed base `30d56d6c735230752e4d1328d939557c5a538f6a` plus the working-tree changes to BreedsPage, PhotographRetention and BreedPhotograph.
+
+- Retention now uses breed identity rather than ImageProvider identity. When native query expiry or retry produces fresh bytes and a new MemoryImage, the previous listener is released instead of retaining another decoded copy for the same breed. Flutter still owns decoding and cache eviction; the existing 30-second byte-query cache policy is unchanged. This bounds retained streams by visited breeds, not visits. It does not eliminate native byte refetches after expiry.
+- BreedPhotograph resolves the query for the current breed metadata on build. The StreamBuilder is keyed by that query's key, so changed image URLs/reference IDs replace both the subscription and old snapshot. Retry operates on the current query. Query definitions, HTTP access and caching remain API-owned.
+- Temporary native probes outside the repository failed against the original code and passed after the fixes. The expiry probe observed two byte requests after 31 seconds but only one live decoded image after replacement (previously two). The metadata probe verified that an existing no-photo widget changes to RemotePhotograph when its breed gains an image URL. No permanent per-issue UI suite or screenshot baseline was added.
+- Strict analysis and all 31 retained tests passed. Manual G1–G7 ownership review passes for this scoped diff: no new dependencies, cache engine, state authority or layering changes. G8 is supported for these two reproduced lifecycle contracts; fresh browser/device, live-service and release acceptance were not performed.

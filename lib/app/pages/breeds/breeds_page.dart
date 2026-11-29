@@ -170,8 +170,8 @@ class _BreedsPageState extends ConsumerState<BreedsPage> {
                                     width: width,
                                     child: BreedCard(
                                       breed: breed,
-                                      onPhotographReady: (image) =>
-                                          _photographs.retain(context, image),
+                                      onPhotographReady: (image) => _photographs
+                                          .retain(context, breed.id, image),
                                       onOpen: () => widget.onDetails(breed),
                                     ),
                                   ),

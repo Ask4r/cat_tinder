@@ -1,20 +1,20 @@
 import 'package:flutter/widgets.dart';
 
-/// Keeps visited catalog photographs live in Flutter's image cache until the
-/// owning catalog is disposed. Flutter still owns decoding and cache lookup.
+/// Keeps one successful photograph per visited breed live until the catalog is
+/// disposed. Flutter still owns decoding and cache lookup.
 class PhotographRetention {
-  final _streams = <ImageProvider, ImageStream>{};
+  final _streams = <String, ImageStream>{};
   final _listener = ImageStreamListener(
     (image, _) => image.dispose(),
     onError: (_, _) {},
   );
 
-  void retain(BuildContext context, ImageProvider image) {
+  void retain(BuildContext context, String breedId, ImageProvider image) {
     final stream = image.resolve(createLocalImageConfiguration(context));
-    final previous = _streams[image];
+    final previous = _streams[breedId];
     if (previous?.key == stream.key) return;
     previous?.removeListener(_listener);
-    _streams[image] = stream;
+    _streams[breedId] = stream;
     stream.addListener(_listener);
   }
 
