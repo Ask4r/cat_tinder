@@ -67,7 +67,7 @@ void main() {
               await expectLater(
                 cell,
                 matchesGoldenFile(
-                  'goldens/macos/$screenshotPath/${prefix}_${hierarchy.name}_hover.png',
+                  'goldens/linux/$screenshotPath/${prefix}_${hierarchy.name}_hover.png',
                 ),
               );
               await mouse.down(tester.getCenter(button));
@@ -75,7 +75,7 @@ void main() {
               await expectLater(
                 cell,
                 matchesGoldenFile(
-                  'goldens/macos/$screenshotPath/${prefix}_${hierarchy.name}_mouse_pressed.png',
+                  'goldens/linux/$screenshotPath/${prefix}_${hierarchy.name}_mouse_pressed.png',
                 ),
               );
               await mouse.up();
@@ -91,7 +91,7 @@ void main() {
               await expectLater(
                 cell,
                 matchesGoldenFile(
-                  'goldens/macos/$screenshotPath/${prefix}_${hierarchy.name}_touch_pressed.png',
+                  'goldens/linux/$screenshotPath/${prefix}_${hierarchy.name}_touch_pressed.png',
                 ),
               );
               await touch.up();
@@ -120,7 +120,7 @@ void main() {
               await expectLater(
                 cell,
                 matchesGoldenFile(
-                  'goldens/macos/$screenshotPath/${prefix}_${hierarchy.name}_focus.png',
+                  'goldens/linux/$screenshotPath/${prefix}_${hierarchy.name}_focus.png',
                 ),
               );
               FocusManager.instance.primaryFocus?.unfocus();

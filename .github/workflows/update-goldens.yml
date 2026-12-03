@@ -1,0 +1,113 @@
+name: Update golden baselines
+on:
+  workflow_dispatch:
+    inputs:
+      source_branch:
+        description: Same-repository branch to receive a baseline-update PR
+        required: true
+        default: main
+        type: string
+      source_sha:
+        description: Full 40-character current branch head SHA (review before running)
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: update-goldens-${{ inputs.source_branch }}
+  cancel-in-progress: false
+jobs:
+  generate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    outputs:
+      sha: ${{ steps.resolve.outputs.sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: tooling
+          persist-credentials: false
+      - name: Verify source branch head
+        id: resolve
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_BRANCH: ${{ inputs.source_branch }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: python3 tooling/scripts/ci/maintenance.py resolve --branch "$SOURCE_BRANCH" --sha "$SOURCE_SHA"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ steps.resolve.outputs.sha }}
+          path: source
+          persist-credentials: false
+      - uses: ./tooling/.github/actions/setup-flutter
+        with:
+          working-directory: source
+      - name: Generate and verify Linux screenshots
+        working-directory: source
+        run: |
+          set -euo pipefail
+          rm -rf test/visual/goldens/linux
+          flutter test --dart-define-from-file=config.test.json test/visual --update-goldens
+          test -d test/visual/goldens/linux
+          flutter test --dart-define-from-file=config.test.json test/visual
+      - name: Package screenshots with source identity
+        env:
+          SOURCE_BRANCH: ${{ inputs.source_branch }}
+          SOURCE_SHA: ${{ steps.resolve.outputs.sha }}
+        run: |
+          mkdir golden-artifact
+          cp -R source/test/visual/goldens/linux golden-artifact/linux
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          Path('golden-artifact/source.json').write_text(json.dumps({'branch': os.environ['SOURCE_BRANCH'], 'sha': os.environ['SOURCE_SHA']}))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: proposed-linux-goldens
+          path: golden-artifact/
+          if-no-files-found: error
+          retention-days: 14
+  propose:
+    needs: generate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: tooling
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ needs.generate.outputs.sha }}
+          path: source
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: proposed-linux-goldens
+          path: golden-artifact
+      - name: Validate and stage baseline changes
+        id: baselines
+        env:
+          GH_TOKEN: ${{ secrets.AUTOMATION_PR_TOKEN }}
+          SOURCE_BRANCH: ${{ inputs.source_branch }}
+          SOURCE_SHA: ${{ needs.generate.outputs.sha }}
+        run: |
+          python3 tooling/scripts/ci/maintenance.py goldens --source source \
+            --branch "$SOURCE_BRANCH" --sha "$SOURCE_SHA" \
+            --directory "$GITHUB_WORKSPACE/golden-artifact"
+      - uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
+        if: steps.baselines.outputs.proceed == 'true'
+        with:
+          token: ${{ secrets.AUTOMATION_PR_TOKEN }}
+          path: source
+          branch: ${{ steps.baselines.outputs.branch }}
+          base: ${{ inputs.source_branch }}
+          add-paths: test/visual/goldens/linux
+          commit-message: 'test: update Linux golden baselines'
+          title: 'test: update Linux golden baselines'
+          body: >-
+            Generated on Ubuntu 24.04 x64 with Flutter 3.47.8 from
+            `${{ needs.generate.outputs.sha }}`. Review every changed screenshot.
+            Merge into the source branch and require fresh CI before merging to main.

@@ -38,7 +38,7 @@ The four button grouped tests generate 52 images: 42 for text buttons and 10 for
 
 ## Baseline environment and review
 
-Baselines in `test/visual/goldens/macos/ui/widgets/base/app_button/{light,dark}/` use macOS, Flutter 3.47.8, DPR 1, real bundled Inter/fonts and SVG icons, rendered shadows, and exact image comparison. Alchemist's text-obscuring CI goldens are disabled. Other hosts do not execute these macOS visual variants; use the reference environment for comparison and approval. Keep the resolved dependency lockfile. Do not treat browser/Android rendering as verified by these goldens.
+Baselines in `test/visual/goldens/linux/ui/widgets/base/app_button/{light,dark}/` use Ubuntu 24.04 x64, Flutter 3.47.8, DPR 1, real bundled Inter/fonts and SVG icons, rendered shadows, and exact image comparison. Alchemist's text-obscuring CI goldens are disabled. Other hosts do not execute these Linux visual variants; use the Ubuntu reference environment for comparison and approval. Use the manual Update golden baselines workflow to propose reviewed changes; see [release automation](../docs/releases.md). Keep the resolved dependency lockfile. Do not treat browser/Android rendering as verified by these goldens.
 
 The visual suites share their Alchemist configuration and animation-settling helper in `test/internal/visual_helpers.dart`; suite-specific rendering and interactions remain in each test file. Tooltip dismissal retains its existing polling and default settling timing.
 
@@ -71,19 +71,19 @@ Screenshot folders mirror the widget path under the platform directory, followed
 
 EmptyState has grouped light/dark sheets and a Playground. Each sheet has six representative examples: no actions at all three sizes, medium with one action, small with two actions, and large with two actions in a 200px-wide wrapping composition. This preserves size-specific typography/spacing and both action-spacing recipes without crossing every layout with every size. It renders the production widget and AppButton action slots with the placeholder icon. The playground exposes title, message, icon, size and the actions slot through zero/one/two sample actions with editable labels and enablement. Theme and preview width are host controls, not EmptyState properties; the actions slot remains an arbitrary widget list in production. Focus preview traverses enabled actions.
 
-Two additional grouped tests capture fully settled sheets at `test/visual/goldens/macos/ui/widgets/application/empty_state/{light,dark}/variants.png`. They cover composition, spacing and wrapping rather than duplicating AppButton interaction captures. Application-owned recovery flows are not covered by these sheets; FeaturedIcon has separate coverage below.
+Two additional grouped tests capture fully settled sheets at `test/visual/goldens/linux/ui/widgets/application/empty_state/{light,dark}/variants.png`. They cover composition, spacing and wrapping rather than duplicating AppButton interaction captures. Application-owned recovery flows are not covered by these sheets; FeaturedIcon has separate coverage below.
 
 ## FeaturedIcon
 
 FeaturedIcon has light/dark theme sheets with all 44 supported combinations per sheet: four sizes × (light/dark styles in five colors, plus modern gray). Component style and application theme are independent. Sheets use the placeholder asset and render the production FeaturedIcon. The Playground exposes icon, size, color and style with constructor defaults (large, gray, modern), plus a host dark-theme control. Unsupported modern/non-gray selections show guidance without silently coercing inputs. This decorative widget has no hover, press or focus behavior to duplicate.
 
-Two settled screenshot tests store the sheets at `test/visual/goldens/macos/ui/widgets/assets/featured_icon/{light,dark}/variants.png`. Page-flow screenshots are outside the completed component-catalog scope.
+Two settled screenshot tests store the sheets at `test/visual/goldens/linux/ui/widgets/assets/featured_icon/{light,dark}/variants.png`. Page-flow screenshots are outside the completed component-catalog scope.
 
 ## AppTooltip sheets and playground
 
 AppTooltip has grouped light/dark sheets with all seven arrow placements, each with message-only and supporting-text content (14 examples per theme). Each example uses the production AppTooltip directly in a native local overlay, sharing the same synchronous sizing, positioning, styling and interactions as the application. Hover or long-press its target in Widgetbook to reveal it.
 
-The two screenshot tests open all examples with independent mouse devices. They poll for observable tooltip appearance through the hover-delay timer, then settle entrance animations before capture; pointer removal and exit cleanup also settle. Baselines live in `test/visual/goldens/macos/ui/widgets/base/app_tooltip/{light,dark}/variants.png`. These sheets cover centered targets, not automated viewport-edge or touch-interaction acceptance.
+The two screenshot tests open all examples with independent mouse devices. They poll for observable tooltip appearance through the hover-delay timer, then settle entrance animations before capture; pointer removal and exit cleanup also settle. Baselines live in `test/visual/goldens/linux/ui/widgets/base/app_tooltip/{light,dark}/variants.png`. These sheets cover centered targets, not automated viewport-edge or touch-interaction acceptance.
 
 The Playground exposes every presentation option: message, supportingText with an explicit enable toggle, arrow, four viewportPadding edge sliders (default zero), viewportMaxWidth with an unlimited default and a finite-width slider, and sample Text/Button/Icon content for the arbitrary child slot. Host controls select theme and target position, including viewport corners for manual collision checks. The production 500ms hover delay and long-press behavior remain unchanged. No visibility controller or test-only option was added to AppTooltip.
 
@@ -136,7 +136,7 @@ Navigation folders and expandable component groups start collapsed using Widgetb
 
 Pagination has grouped light/dark sheets and a playground under application/Pagination. Each sheet contains 15 representative examples: all ten desktop compositions (with first/last-page and fully disabled examples), one circle/short-range example, one single-page example, and the three distinct mobile layouts (page, grouped, advanced). Equivalent mobile compositions and every page/shape cross-product are intentionally not repeated. Native action buttons remain covered by their existing interaction captures; these new screenshots protect pagination composition rather than duplicate AppButton tests.
 
-Two settled screenshot tests use the shared sheet at `test/visual/goldens/macos/ui/widgets/application/pagination/{light,dark}/variants.png`, with SVG precaching and the common animation-settling helper. Sheets remain interactive in Widgetbook; each example owns only local page/page-size values. Screenshots start from deterministic initial values.
+Two settled screenshot tests use the shared sheet at `test/visual/goldens/linux/ui/widgets/application/pagination/{light,dark}/variants.png`, with SVG precaching and the common animation-settling helper. Sheets remain interactive in Widgetbook; each example owns only local page/page-size values. Screenshots start from deterministic initial values.
 
 The playground exposes page, pageCount, style, shape, mobile, pageSize, pageSizes and both callbacks. Each callback supports local updates, an enabled no-op and null/disabled. Page-size changes do not recalculate pageCount: it is an independent controlled input. A comma-separated editor represents the full pageSizes list, including an empty list. Invalid numeric inputs show guidance rather than being silently coerced. Theme, width and reduced motion are host controls. Focus preview uses the shared native focus scope and Tab/Shift+Tab/Escape behavior. No dashed constraint guide is added. Advanced variants use the production native select popup; this addition does not restore the excluded TabsSelect stories or claim a custom popup implementation.
 

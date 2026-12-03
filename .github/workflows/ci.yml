@@ -1,0 +1,56 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: false
+jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-flutter
+      - run: python3 -m unittest discover -s scripts/ci -v
+      - run: dart format --output=none --set-exit-if-changed lib test widgetbook
+      - run: flutter analyze --fatal-infos --fatal-warnings
+      - run: flutter test --dart-define-from-file=config.test.json --exclude-tags visual
+  goldens:
+    name: Linux goldens
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-flutter
+      - name: Compare approved Linux baselines
+        run: flutter test --dart-define-from-file=config.test.json test/visual
+      - name: Save visual failure evidence
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: golden-failures-${{ github.sha }}
+          path: test/visual/**/failures/**
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Explain recovery
+        if: failure()
+        run: |
+          echo 'Inspect golden-failures. For intentional changes, run Update golden baselines from main with the source branch and exact head SHA. Other failures must be fixed in code.' >> "$GITHUB_STEP_SUMMARY"
+  release:
+    name: Draft APK
+    needs: [checks, goldens]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/release.yml
+    permissions:
+      contents: write
+    secrets: inherit

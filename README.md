@@ -33,7 +33,7 @@ The header counter starts at zero for each app session and increments once per a
 - [Figma Application section](https://www.figma.com/design/acHPvZOOHJwYz12WXSZRQa/Cat-tinder?node-id=33-1843)
 - [TheCatAPI reference](https://docs.thecatapi.com/reference)
 
-Release instructions, verified commands/results, screenshots, APK links, and the user-authored explanation remain delivery work. This README describes the current implementation, not a completed submission.
+GitHub Actions setup and release instructions are documented in [docs/releases.md](docs/releases.md). Published APK links, final acceptance evidence, screenshots, and the user-authored explanation remain delivery work. This README describes the current implementation, not a completed submission.
 
 ## Run discovery
 
@@ -64,4 +64,8 @@ Web photographs use Flutter’s HTML image loading strategy so CDN images can di
 
 The automated suite covers rejection of missing API configuration, discovery queue/query/vote/recovery behavior, appearance and measurement preference persistence, partial breed data/query recovery, and catalog/representative-photograph query contracts. Run `flutter test --dart-define-from-file=config.test.json` without service dart-defines; the configuration test deliberately verifies the unconfigured build, not valid configuration parsing. The former per-issue UI suites were removed. The completed [Widgetbook and Alchemist scope](widgetbook/README.md) covers selected light/dark component sheets and native button hover, focus, mouse-press and touch-press captures. The catalog guide defines the representative coverage and intentional omissions; page-flow automation is outside this scope. Use manual UI/browser/device checks where relevant. Prefer a small set of meaningful contracts over one regression test per past issue; extend existing coverage instead of duplicating narrower scenarios.
 
-Run the catalog with `flutter run -d chrome --target widgetbook/main.dart`. Run application-contract tests with `flutter test --dart-define-from-file=config.test.json --exclude-tags visual`, and macOS screenshots with `flutter test --dart-define-from-file=config.test.json test/visual`. The default `flutter test --dart-define-from-file=config.test.json` runs both on macOS. No API configuration is needed for the catalog.
+Run the catalog with `flutter run -d chrome --target widgetbook/main.dart`. Run application-contract tests with `flutter test --dart-define-from-file=config.test.json --exclude-tags visual`, and Linux screenshots on Ubuntu with `flutter test --dart-define-from-file=config.test.json test/visual`. The default `flutter test --dart-define-from-file=config.test.json` runs both on Ubuntu Linux. No API configuration is needed for the catalog.
+
+## Automated validation and draft APK releases
+
+See [GitHub Actions and release setup](docs/releases.md) for the Ubuntu-only CI, manual Linux golden-update and version-bump PRs, signed draft APK releases, and required GitHub secrets/settings. Releases remain drafts until the generated APK is manually tested and published.

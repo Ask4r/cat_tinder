@@ -1,0 +1,44 @@
+name: Prepare release
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Semantic version increment (Android build number always increases)
+        required: true
+        type: choice
+        default: patch
+        options: [patch, minor, major]
+permissions:
+  contents: read
+concurrency:
+  group: prepare-release-pr
+  cancel-in-progress: false
+jobs:
+  propose:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare version change
+        id: version
+        env:
+          GH_TOKEN: ${{ secrets.AUTOMATION_PR_TOKEN }}
+          BUMP: ${{ inputs.bump }}
+        run: python3 scripts/ci/maintenance.py bump --kind "$BUMP"
+      - uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
+        if: steps.version.outputs.proceed == 'true'
+        with:
+          token: ${{ secrets.AUTOMATION_PR_TOKEN }}
+          branch: ${{ steps.version.outputs.branch }}
+          base: main
+          add-paths: pubspec.yaml
+          commit-message: 'chore: release ${{ steps.version.outputs.version }}'
+          title: 'chore: release ${{ steps.version.outputs.version }}'
+          body: >-
+            Bump `${{ steps.version.outputs.old }}` to `${{ steps.version.outputs.new }}`.
+            Merge after CI passes to prepare a signed draft APK. Publication stays manual.
