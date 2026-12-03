@@ -1063,3 +1063,8 @@ Independent review identified the PR Action's detached-checkout rebase behavior.
 The first main release run built a signed APK but the verifier reported a certificate mismatch. Reproduced locally using the official build-tools 37 apksigner JAR selected by the CI runner: it prints `V2 Signer:` instead of the legacy `Signer #1`. The verifier previously parsed no fingerprints and misreported that as a mismatch. It now accepts legacy, SDK-range and scheme-specific signer labels, compares distinct signing certificates (the same identity can appear under multiple schemes), excludes source stamps, and distinguishes unrecognized output from an actual mismatch. A genuine mismatch reports public certificate fingerprints for diagnosis.
 
 Regression tests failed against the old parser and pass with the fix. All 13 CI-helper tests, actionlint and whitespace checks pass. The fixed parser also accepts real output from both build-tools 36 and 37 for the unchanged local APK. No private signing key or secret was read, and the existing APK was not modified. The release-signed CI artifact still requires a new run with this fix.
+
+
+## CI-helper test scope reduction — 2026-12-03
+
+At the user's request, removed the Python CI-helper regression suites and their CI step. The APK parser fix and runtime release verification remain; formatting, analysis, application tests and Linux golden comparison remain the required CI checks. Updated release documentation. Actionlint and whitespace checks pass; no application code changed. Earlier test counts above record historical verification, not the current CI scope.

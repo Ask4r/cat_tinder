@@ -7,8 +7,8 @@ Linux goldens together when changing the rendering toolchain.
 
 ## Workflows
 
-- **CI** runs on every PR and push to main. `Checks` runs Python release-helper
-  tests, formatting, strict analysis and nonvisual Flutter contracts. `Linux
+- **CI** runs on every PR and push to main. `Checks` runs
+  formatting, strict analysis and nonvisual Flutter contracts. `Linux
   goldens` runs the existing visual suite against real-font Linux baselines.
   Both must pass before a main-branch run can build a release. Failure images
   are uploaded for 14 days. PRs never receive production build secrets.
@@ -58,7 +58,6 @@ The Python helpers now have narrow responsibilities:
   skip a conflicting asset, so the checksum check remains necessary.
 - `verify_apk.py`: verify the signing certificate, application ID and version, and
   produce checksums/build metadata.
-- `test_*.py`: version/publication safeguards and the exact-source golden PR handoff.
 
 Signing inputs are prepared in a short build step using `base64` and `jq`; there
 is no separate signing script. A serialized draft job refreshes tags and validates
@@ -155,7 +154,6 @@ rebuild. Runtime/browser/device acceptance is separate from CI golden tests.
 
 ## Local commands
 
-Run helpers with `python3 -m unittest discover -s scripts/ci -v`.
 Run the workflow linter with `actionlint` when available.
 
 On Ubuntu x64 with the pinned Flutter SDK and the dependencies installed by the
