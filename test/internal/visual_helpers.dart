@@ -7,7 +7,7 @@ AlchemistConfig visualTestConfig({required bool dark}) => AlchemistConfig(
     variables: UiVariables(colors: UiColors(dark: dark)),
   ),
   platformGoldensConfig: PlatformGoldensConfig(
-    platforms: {HostPlatform.macOS},
+    platforms: {HostPlatform.linux},
     renderShadows: true,
   ),
   ciGoldensConfig: const CiGoldensConfig(enabled: false),
